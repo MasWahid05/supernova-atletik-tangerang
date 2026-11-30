@@ -165,6 +165,7 @@ const muatKiriman = () => fetch('https://firestore.googleapis.com/v1/projects/vi
     });
   }).catch(() => {});
 (window.cmsReady||Promise.resolve()).then(muatKiriman).then(()=>{
+window.ATLET = (window.ATLET || []).filter(a => a && !a.sembunyi);   // diatur dari admin.html
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = d => { const m = Math.floor(d / 60), s = d - m * 60; return m ? `${m}:${s.toFixed(s % 1 ? 2 : 0).padStart(s % 1 ? 5 : 2, '0')}` : s.toFixed(2); };
 const MED = { gold: '1', silver: '2', bronze: '3' };

@@ -199,6 +199,14 @@ const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const NOMOR = ['60m', '100m', '200m', '400m', '800m', '1000m', '1500m', '3000m', '5K', '10K', 'Half Marathon', 'Estafet 4×100m', 'Estafet 4×400m', 'Lompat Jauh', 'Tolak Peluru'];
 const KATEGORI = ['Sprint', 'Middle Distance', 'Long Distance', 'Lompat', 'Lempar'];
+// data atlet terbaru = yang disimpan CMS/admin (cms/site_supernova), cadangan data.js
+try {
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/victoria-swimming-club/databases/(default)/documents/cms/site_supernova?key=' + CFG.apiKey, { cache: 'no-store' });
+  const j = r.ok ? await r.json() : null, d = j?.fields?.json ? JSON.parse(j.fields.json.stringValue) : null;
+  if (Array.isArray(d?.data?.ATLET)) window.ATLET = d.data.ATLET.filter(a => !a.sembunyi);
+} catch (e) { console.warn(e); }
+const fotoAsli = async v => { if (!String(v || '').startsWith('cms:')) return v; try { const r = await fetch('https://firestore.googleapis.com/v1/projects/victoria-swimming-club/databases/(default)/documents/cms_assets/' + v.slice(4) + '?key=' + CFG.apiKey); const j = await r.json(); return j.fields?.data?.stringValue || ''; } catch { return ''; } };
+for (const a of window.ATLET || []) a.foto = await fotoAsli(a.foto);
 const ATLET_LAMA = (window.ATLET || []).map(a => ({ id: a.id, nama: a.nama }));
 const ic = {
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>',
@@ -309,7 +317,7 @@ function terapkan(src, f, W, H) {
   x.putImageData(im, 0, 0); return c;
 }
 const keJpeg = c => { let q = .85, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); } return d; };
-const tabAdmin = isAdmin => isAdmin ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Profilku</button><button role="tab" aria-selected="false" id="keAdmin">Kiriman atlet</button></div>` : '';
+const tabAdmin = isAdmin => isAdmin ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Profilku</button><button role="tab" aria-selected="false" id="keAdmin">Panel Admin ↗</button></div>` : '';
 
 function gambar(u, isAdmin) {
   const step = state.step || 'detail';
@@ -343,7 +351,7 @@ function langkahPilih(u, isAdmin) {
   $('#galeri').onchange = $('#kamera').onchange = pilih;
   $('#lewati').onclick = () => { state.step = 'detail'; gambar(u, isAdmin); };
   $('#keluar').onclick = () => DEMO ? (location.href = 'atlet.html') : FA.signOut(auth);
-  if (isAdmin) $('#keAdmin').onclick = () => layarAdmin(u);
+  if (isAdmin) $('#keAdmin').onclick = () => { location.href = 'admin.html#kiriman'; };
 }
 
 /* 2. Potong: geser & cubit seperti Instagram (rasio 4:5) */
@@ -480,7 +488,7 @@ function langkahDetail(u, isAdmin) {
     gambar(u, isAdmin);
   };
   $('#keluar').onclick = () => DEMO ? (location.href = 'atlet.html') : FA.signOut(auth);
-  if (isAdmin) $('#keAdmin').onclick = () => layarAdmin(u);
+  if (isAdmin) $('#keAdmin').onclick = () => { location.href = 'admin.html#kiriman'; };
   $('#kirim').onclick = () => kirim(u, isAdmin);
 }
 
@@ -567,7 +575,7 @@ else FA.getRedirectResult(auth).catch(e => toast('Gagal masuk: ' + (e.code || e.
 if (!DEMO) FA.onAuthStateChanged(auth, u => {
   if (!u) return layarMasuk();
   const isAdmin = u.email === ADMIN && u.emailVerified;
-  if (isAdmin && location.hash === '#kiriman') return layarAdmin(u);
+  if (isAdmin && location.hash === '#kiriman') { location.href = 'admin.html#kiriman'; return; }
   layarProfil(u, isAdmin);
 });
 </script>

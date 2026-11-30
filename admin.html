@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SuperNova Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1c2f63">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f3ef;--card:#fff;--ink:#1a1d24;--mut:#6b6f78;--line:#e6e1d8;--soft:#f3f0ea;--navy:#1c2f63;--navy2:#2c4386;--navysoft:#e9edf7;--gold:#9a7a3c;--gold2:#d7bf8a;--ok:#1f8a4c;--oksoft:#e3f4e9;--warn:#8a6200;--warnsoft:#fff3cd;--bad:#b42318;--badsoft:#fde7e5;
+  --serif:'Fraunces',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;--r:14px;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+a{color:var(--navy)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* kerangka */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--navy);color:#dfe5f5;display:flex;flex-direction:column;padding:18px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.brand img{width:40px;height:40px;border-radius:50%;background:#fff}
+.brand b{display:block;color:#fff;font:600 1.05rem/1.1 var(--serif)}
+.brand small{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;font-weight:600;cursor:pointer}
+.nav button:hover{background:rgba(255,255,255,.08)}
+.nav button[aria-current=page]{background:#fff;color:var(--navy)}
+.nav svg{width:19px;height:19px;flex:none}
+.nav .cnt{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--gold2);color:var(--navy);font-size:.72rem;font-weight:800;text-align:center}
+.side .foot{margin-top:auto;display:grid;gap:8px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:.8rem}
+.side .foot a{color:#dfe5f5;text-decoration:none}
+.side .foot a:hover{color:#fff;text-decoration:underline}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 24px;background:rgba(245,243,239,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar h1{margin:0;font:600 1.35rem/1.2 var(--serif);color:var(--navy);flex:1}
+.who{display:flex;align-items:center;gap:8px;font-size:.82rem}
+.who img{width:32px;height:32px;border-radius:50%}
+.role{padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.04em;background:var(--navysoft);color:var(--navy)}
+.role.super{background:var(--gold2);color:var(--navy)}
+.content{padding:22px 24px 90px;display:grid;gap:18px;max-width:1180px;width:100%}
+
+/* komponen */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{margin:0 0 10px;font:700 1rem/1.3 var(--sans)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat small{display:block;color:var(--mut);font-size:.76rem;font-weight:600}
+.stat b{display:block;font:600 2rem/1.1 var(--serif);color:var(--navy);margin-top:4px}
+.stat.warn b{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:.86rem;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--gold2)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.pri:hover{background:var(--navy2)}
+.btn.bad{color:var(--bad)}
+.btn.sm{min-height:34px;padding:0 11px;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:default}
+.ib{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.ib:hover{border-color:var(--gold2)}
+.ib svg{width:17px;height:17px}
+.ib:disabled{opacity:.35;cursor:default}
+.ib.bad{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.search{flex:1;min-width:180px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:800}
+.pill.ok{background:var(--oksoft);color:var(--ok)}.pill.warn{background:var(--warnsoft);color:var(--warn)}.pill.bad{background:var(--badsoft);color:var(--bad)}.pill.mut{background:var(--soft);color:var(--mut)}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.muted{color:var(--mut)}
+.small{font-size:.82rem}
+.empty{padding:40px 16px;text-align:center;color:var(--mut)}
+
+/* daftar atlet */
+.list{display:grid;gap:10px}
+.ath{display:grid;grid-template-columns:auto 56px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.ath.off{opacity:.6;background:repeating-linear-gradient(135deg,#fff 0 10px,#faf8f4 10px 20px)}
+.ath .num{font:600 .9rem var(--serif);color:var(--mut);width:22px;text-align:center}
+.ath .ph{width:56px;height:56px;border-radius:12px;object-fit:cover;object-position:top;background:var(--soft)}
+.ath b{display:block}
+.ath small{color:var(--mut);font-size:.8rem}
+.ath .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* kiriman */
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.sub{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.sub img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--soft)}
+.sub .bd{padding:12px 14px;display:grid;gap:4px;font-size:.84rem}
+.sub .bd b{font-size:.95rem}
+.sub .ft{display:flex;gap:8px;padding:0 14px 14px;margin-top:auto}
+.sub .ft .btn{flex:1}
+
+/* tabel */
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+
+/* laci edit */
+.drawer{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;background:rgba(15,20,35,.45)}
+.drawer .pane{width:min(640px,100%);height:100%;background:var(--bg);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.2);animation:in .25s ease}
+@keyframes in{from{transform:translateX(30px);opacity:.4}}
+.drawer header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.drawer header h3{flex:1;margin:0;font:600 1.15rem var(--serif);color:var(--navy)}
+.drawer .body{flex:1;overflow:auto;padding:18px;display:grid;gap:14px;align-content:start}
+.drawer footer{display:flex;gap:10px;padding:12px 18px;background:#fff;border-top:1px solid var(--line)}
+.drawer footer .btn{flex:1}
+.fs{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px}
+.fs legend,.fs .lg{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label.f{display:grid;gap:4px;font-size:.78rem;font-weight:700;color:#444}
+label.f input,label.f select,label.f textarea{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-weight:500;font-size:.9rem}
+label.f textarea{min-height:70px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0}
+.chips span{display:inline-block;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.8rem;font-weight:600;color:var(--mut);cursor:pointer}
+.chips input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.chips input:focus-visible+span{outline:2px solid var(--gold)}
+.rep{display:grid;gap:8px}
+.ri{position:relative;display:grid;gap:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.ri .del{position:absolute;top:-10px;right:-10px}
+.ri input,.ri select{width:100%;min-height:36px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:.85rem;min-width:0}
+.fotobox{display:flex;gap:14px;align-items:center}
+.fotobox img{width:84px;height:110px;object-fit:cover;object-position:top;border-radius:10px;background:var(--soft)}
+.fotobox .btn{position:relative;overflow:hidden}
+.fotobox input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 10%,#2c4386,#1c2f63 60%)}
+.login .box{width:min(400px,100%);background:#fff;border-radius:20px;padding:34px 28px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.login img{width:86px;height:86px;margin:0 auto 10px}
+.login h1{margin:0;font:600 1.6rem var(--serif);color:var(--navy)}
+.login p{color:var(--mut);margin:6px 0 22px}
+.login .btn{width:100%;min-height:48px}
+.login small{display:block;margin-top:16px;color:var(--mut);font-size:.78rem}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;transform:translate(-50%,160%);visibility:hidden;background:#1a1d24;color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;font-size:.88rem;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast.bad{background:var(--bad)}
+.load{padding:60px;text-align:center;color:var(--mut)}
+
+/* HP: menu bawah */
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset:auto 0 0 0;height:auto;z-index:40;flex-direction:row;padding:6px;border-top:1px solid rgba(255,255,255,.15)}
+  .brand,.side .foot{display:none}
+  .nav{grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+  .nav button{flex-direction:column;gap:2px;padding:7px 2px;font-size:.66rem;text-align:center;position:relative}
+  .nav .cnt{position:absolute;top:2px;right:calc(50% - 22px);margin:0;min-width:18px;padding:0 5px;font-size:.62rem}
+  .topbar{padding:10px 16px}
+  .topbar h1{font-size:1.15rem}
+  .who span.nm{display:none}
+  .content{padding:16px 16px 100px}
+  .grid4{grid-template-columns:1fr 1fr}
+  .ath{grid-template-columns:48px 1fr;gap:10px}
+  .ath .num{display:none}
+  .ath .ph{width:48px;height:48px}
+  .ath .acts{grid-column:1/-1;justify-content:flex-start}
+  .f3{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"><div class="load">Memuat…</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js?v=4"></script>
+<script type="module">
+/* ==================================================================
+   SUPERNOVA ADMIN — dasbor pengelola web klub
+   Peran:
+   • Super Admin  : pemilik (OWNER) — semua akses + kelola admin
+   • Admin        : kelola atlet (tambah/ubah/urut/sembunyi/hapus), setujui kiriman
+   • Editor       : ubah atlet & setujui kiriman (tanpa hapus)
+   Data atlet = Firestore cms/site_supernova (data.ATLET), sama dengan
+   yang dipakai editor tampilan (cms.js), jadi web langsung berubah.
+   ================================================================== */
+const OWNER = 'syaifudinwahid05@gmail.com';
+const CFG = { apiKey: 'AIzaSyCT1BcG3hehn6LhQeJ4RYQZA3TMcugfSsI', authDomain: 'victoria-swimming-club.firebaseapp.com', projectId: 'victoria-swimming-club', appId: '1:308202377929:web:9d1c59c3a9b2a2d20b7318' };
+const G = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const [{ initializeApp }, FA, FS] = await Promise.all([import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')]);
+const fb = initializeApp(CFG, 'supernova-admin');
+const auth = FA.getAuth(fb), db = FS.getFirestore(fb);
+const CMS_DOC = FS.doc(db, 'cms', 'site_supernova');
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = $('#root');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (m, bad) => { const t = $('#toast'); t.textContent = m; t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3000); };
+const errMsg = e => e?.code === 'permission-denied' ? 'akses ditolak (akun ini bukan admin)' : (e?.message || String(e));
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const NOMOR = ['60m', '80m', '100m', '200m', '400m', '800m', '1000m', '1500m', '3000m', '5K', '10K', 'Half Marathon', 'Estafet 4×100m', 'Estafet 4×400m', 'Lompat Jauh', 'Tolak Peluru'];
+const KATEGORI = ['Sprint', 'Middle Distance', 'Long Distance', 'Lompat', 'Lempar'];
+const keDetik = s => { s = String(s || '').trim().replace(',', '.').replace(/^sub\s*/i, ''); if (!s) return null; const p = s.split(':').map(Number); if (p.some(isNaN)) return null; return +(p.reduce((a, v) => a * 60 + v, 0)).toFixed(2); };
+const fmt = d => { if (d == null || d === '') return ''; const m = Math.floor(d / 60), s = d - m * 60; return m ? `${m}:${s.toFixed(s % 1 ? 2 : 0).padStart(s % 1 ? 5 : 2, '0')}` : s.toFixed(2); };
+const medali = h => /juara\s*1\b|emas|gold/i.test(h) ? 'gold' : /juara\s*2\b|perak|silver/i.test(h) ? 'silver' : /juara\s*3\b|perunggu|bronze/i.test(h) ? 'bronze' : '';
+const slug = s => String(s || 'atlet').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'atlet';
+const I = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  run: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 2 4 3 1M11 15l-1-4"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeoff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+/* ---------- status sesi ---------- */
+let ME = null;          // { user, peran: 'super'|'admin'|'editor' }
+let DOC = { data: {}, pages: {} };
+let ATL = [];           // daftar atlet (urutan = urutan tampil di web)
+let SUBS = [];          // kiriman dari atlet.html
+let VIEW = 'ringkasan';
+const assetCache = {};
+const isSuper = () => ME?.peran === 'super';
+const bolehHapus = () => ME?.peran === 'super' || ME?.peran === 'admin';
+
+async function fotoSrc(v) {
+  if (!v) return 'assets/supernova-logo.webp';
+  if (!String(v).startsWith('cms:') || CONTOH) return String(v).startsWith('cms:') ? 'assets/supernova-logo.webp' : v;
+  const id = v.slice(4);
+  return assetCache[id] ??= FS.getDoc(FS.doc(db, 'cms_assets', id)).then(s => s.exists() ? s.data().data : 'assets/supernova-logo.webp').catch(() => 'assets/supernova-logo.webp');
+}
+async function isiFoto(scope = document) { for (const im of $$('img[data-foto]', scope)) im.src = await fotoSrc(im.dataset.foto); }
+
+/* ---------- baca & tulis data atlet ---------- */
+async function muatData() {
+  const s = await FS.getDoc(CMS_DOC);
+  DOC = s.exists() ? JSON.parse(s.data().json || '{}') : { data: {}, pages: {} };
+  DOC.data ||= {}; DOC.pages ||= {};
+  ATL = Array.isArray(DOC.data.ATLET) ? DOC.data.ATLET : JSON.parse(JSON.stringify(window.ATLET || []));
+}
+async function muatKiriman() {
+  try { const q = await FS.getDocs(FS.collection(db, 'sn_kiriman')); SUBS = q.docs.map(x => ({ id: x.id, ...x.data() })); }
+  catch (e) { SUBS = []; console.warn(e); }
+}
+// Simpan perubahan daftar atlet secara aman (transaksi: baca versi terbaru dulu)
+async function simpanAtlet(ubah, catatan) {
+  if (CONTOH) { ubah(ATL); toast('Mode contoh: perubahan tidak disimpan'); return; }
+  await FS.runTransaction(db, async tx => {
+    const s = await tx.get(CMS_DOC);
+    const d = s.exists() ? JSON.parse(s.data().json || '{}') : { data: {}, pages: {} };
+    d.data ||= {}; d.pages ||= {};
+    const list = Array.isArray(d.data.ATLET) ? d.data.ATLET : JSON.parse(JSON.stringify(window.ATLET || []));
+    ubah(list);
+    d.data.ATLET = list;
+    const json = JSON.stringify(d);
+    if (json.length > 950000) throw new Error('Data terlalu besar');
+    tx.set(CMS_DOC, { json, site: 'supernova', updatedAt: new Date().toISOString(), by: ME.user.email });
+    DOC = d; ATL = list;
+  });
+  catat(catatan);
+}
+async function unggahFoto(dataUrl) {
+  if (CONTOH) return dataUrl;
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  await FS.setDoc(FS.doc(db, 'cms_assets', id), { data: dataUrl, site: 'supernova', at: new Date().toISOString() });
+  assetCache[id] = Promise.resolve(dataUrl);
+  return 'cms:' + id;
+}
+function catat(aksi) {
+  if (!aksi || CONTOH) return;
+  FS.addDoc(FS.collection(db, 'sn_log'), { aksi, oleh: ME.user.email, nama: ME.user.displayName || '', waktu: FS.serverTimestamp() }).catch(e => console.warn('log', e));
+}
+function kompres(file, max = 1000) {
+  return new Promise((res, rej) => {
+    const i = new Image(), u = URL.createObjectURL(file);
+    i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); let q = .84, d = c.toDataURL('image/jpeg', q); while (d.length > 700000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); } res(d); };
+    i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Foto tidak terbaca')); };
+    i.src = u;
+  });
+}
+
+/* ---------- masuk ---------- */
+function layarMasuk(pesan) {
+  root.innerHTML = `<div class="login"><div class="box">
+    <img src="assets/supernova-logo.webp" alt="" width="86" height="86">
+    <h1>SuperNova Admin</h1>
+    <p>Kelola atlet, kiriman, dan admin web klub.</p>
+    ${pesan ? `<p style="color:var(--bad);font-weight:600">${pesan}</p>` : ''}
+    <button class="btn pri" id="masuk" type="button">Masuk dengan Google</button>
+    <small>Hanya akun yang terdaftar sebagai admin. <a href="./">Kembali ke web klub</a></small>
+  </div></div>`;
+  $('#masuk').onclick = async () => {
+    const p = new FA.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    try { await FA.signInWithPopup(auth, p); }
+    catch (e) { if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || '')) return FA.signInWithRedirect(auth, p); if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast('Gagal masuk: ' + (e.code || e.message), true); }
+  };
+}
+
+async function cekPeran(u) {
+  if (u.email === OWNER && u.emailVerified) return 'super';
+  try { const s = await FS.getDoc(FS.doc(db, 'sn_admin', (u.email || '').toLowerCase())); if (s.exists()) return s.data().peran === 'editor' ? 'editor' : 'admin'; } catch (e) { console.warn(e); }
+  return null;
+}
+
+/* ---------- kerangka dasbor ---------- */
+const MENU = [
+  { id: 'ringkasan', t: 'Ringkasan', i: 'home' },
+  { id: 'atlet', t: 'Atlet', i: 'run' },
+  { id: 'kiriman', t: 'Kiriman', i: 'inbox' },
+  { id: 'admin', t: 'Admin', i: 'shield', super: true },
+  { id: 'riwayat', t: 'Riwayat', i: 'clock' }
+];
+function kerangka() {
+  const u = ME.user, menunggu = SUBS.filter(s => s.status === 'menunggu').length;
+  root.innerHTML = `<div class="shell">
+    <aside class="side">
+      <div class="brand"><img src="assets/supernova-logo.webp" alt=""><div><b>SuperNova</b><small>Admin Panel</small></div></div>
+      <nav class="nav" aria-label="Menu admin">${MENU.filter(m => !m.super || isSuper()).map(m => `<button type="button" data-v="${m.id}" ${VIEW === m.id ? 'aria-current="page"' : ''}>${I[m.i]}<span>${m.t}</span>${m.id === 'kiriman' && menunggu ? `<span class="cnt">${menunggu}</span>` : ''}</button>`).join('')}</nav>
+      <div class="foot"><a href="./" target="_blank" rel="noopener">↗ Lihat web klub</a><a href="atlet.html" target="_blank" rel="noopener">↗ Halaman Login Atlet</a></div>
+    </aside>
+    <div class="main">
+      <header class="topbar"><h1 id="judul"></h1>
+        <div class="who">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : ''}<span class="nm">${esc(u.displayName || u.email)}</span><span class="role ${isSuper() ? 'super' : ''}">${isSuper() ? 'SUPER ADMIN' : ME.peran === 'editor' ? 'EDITOR' : 'ADMIN'}</span><button class="btn sm" id="keluar" type="button">Keluar</button></div>
+      </header>
+      <section class="content" id="view"></section>
+    </div>
+  </div>`;
+  $$('.nav button').forEach(b => b.onclick = () => buka(b.dataset.v));
+  $('#keluar').onclick = () => CONTOH ? (location.href = 'admin.html') : FA.signOut(auth);
+  tampil();
+}
+function buka(v) { VIEW = v; history.replaceState(null, '', '#' + v); kerangka(); }
+function tampil() {
+  const m = MENU.find(x => x.id === VIEW) || MENU[0]; $('#judul').textContent = m.t;
+  ({ ringkasan: vRingkasan, atlet: vAtlet, kiriman: vKiriman, admin: vAdmin, riwayat: vRiwayat }[m.id] || vRingkasan)();
+}
+
+/* ---------- RINGKASAN ---------- */
+function vRingkasan() {
+  const tampilN = ATL.filter(a => !a.sembunyi).length, sembunyi = ATL.length - tampilN;
+  const medal = ATL.filter(a => !a.sembunyi).flatMap(a => a.prestasi || []).filter(p => ['gold', 'silver', 'bronze'].includes(p.medali)).length;
+  const menunggu = SUBS.filter(s => s.status === 'menunggu');
+  $('#view').innerHTML = `
+  <div class="grid4">
+    <div class="stat"><small>Atlet tampil</small><b>${tampilN}</b></div>
+    <div class="stat"><small>Disembunyikan</small><b>${sembunyi}</b></div>
+    <div class="stat ${menunggu.length ? 'warn' : ''}"><small>Kiriman menunggu</small><b>${menunggu.length}</b></div>
+    <div class="stat"><small>Total medali</small><b>${medal}</b></div>
+  </div>
+  <div class="card"><h2>Pintasan</h2><div class="links">
+    <button class="btn pri" data-go="atlet-baru" type="button">＋ Tambah atlet</button>
+    <button class="btn" data-go="kiriman" type="button">Periksa kiriman${menunggu.length ? ` (${menunggu.length})` : ''}</button>
+    <a class="btn" href="./" target="_blank" rel="noopener">Lihat web ${I.ext.replace('<svg', '<svg width="15" height="15"')}</a>
+    ${isSuper() ? `<a class="btn" href="./?admin=1" target="_blank" rel="noopener">Edit teks & gambar halaman ${I.ext.replace('<svg', '<svg width="15" height="15"')}</a>` : ''}
+    <button class="btn" id="salin" type="button">Salin tautan Login Atlet</button>
+  </div></div>
+  <div class="card"><h2>Kiriman terbaru</h2>${menunggu.length ? `<table><thead><tr><th>Nama</th><th>Email</th><th>Jenis</th><th></th></tr></thead><tbody>${menunggu.slice(0, 5).map(s => { const d = JSON.parse(s.json || '{}'); return `<tr><td><b>${esc(d.nama)}</b></td><td class="muted">${esc(s.email)}</td><td>${s.idAtlet ? 'Perbarui profil' : 'Atlet baru'}</td><td><button class="btn sm" data-go="kiriman" type="button">Periksa</button></td></tr>`; }).join('')}</tbody></table>` : '<p class="muted small" style="margin:0">Tidak ada kiriman yang menunggu.</p>'}</div>
+  <div class="card"><h2>Cara kerja</h2><ul class="small muted" style="margin:0;padding-left:18px;display:grid;gap:4px">
+    <li>Perubahan di menu <b>Atlet</b> langsung tampil di web untuk semua pengunjung.</li>
+    <li>Urutan di daftar = urutan kartu atlet di web. Atlet yang disembunyikan tidak tampil, datanya tetap tersimpan.</li>
+    <li>Atlet mengisi profil sendiri lewat <b>Login Atlet</b>; kirimannya baru tampil setelah disetujui di menu <b>Kiriman</b>.</li>
+    ${isSuper() ? '<li>Menu <b>Admin</b>: tambahkan pelatih/pengurus sebagai Admin atau Editor.</li>' : ''}
+  </ul></div>`;
+  $$('[data-go]').forEach(b => b.onclick = () => b.dataset.go === 'atlet-baru' ? editAtlet(null) : buka(b.dataset.go));
+  $('#salin').onclick = async () => { try { await navigator.clipboard.writeText(new URL('atlet.html', location.href).href); toast('Tautan disalin ✓'); } catch { toast(new URL('atlet.html', location.href).href); } };
+}
+
+/* ---------- ATLET ---------- */
+function vAtlet() {
+  $('#view').innerHTML = `
+  <div class="row"><input class="search" id="cari" type="search" placeholder="Cari nama, sekolah, nomor…" aria-label="Cari atlet"><button class="btn pri" id="tambah" type="button">＋ Tambah atlet</button></div>
+  <div class="list" id="daftar"></div>`;
+  const gambarDaftar = () => {
+    const q = $('#cari').value.toLowerCase().trim();
+    const rows = ATL.map((a, i) => ({ a, i })).filter(({ a }) => !q || [a.nama, a.panggilan, a.sekolah, a.kategori, ...(a.nomor || [])].join(' ').toLowerCase().includes(q));
+    $('#daftar').innerHTML = rows.length ? rows.map(({ a, i }) => `<div class="ath ${a.sembunyi ? 'off' : ''}">
+      <span class="num">${i + 1}</span>
+      <img class="ph" data-foto="${esc(a.foto || '')}" alt="">
+      <div><b>${esc(a.nama)} ${a.sembunyi ? '<span class="pill mut">Disembunyikan</span>' : '<span class="pill ok">Tampil</span>'}</b>
+        <small>${esc(a.kategori || '-')} · ${esc((a.nomor || []).join(', '))} · ${esc(a.sekolah || '')}</small></div>
+      <div class="acts">
+        <button class="ib" data-a="up" data-i="${i}" aria-label="Naikkan urutan" title="Naikkan" ${i === 0 || q ? 'disabled' : ''}>${I.up}</button>
+        <button class="ib" data-a="down" data-i="${i}" aria-label="Turunkan urutan" title="Turunkan" ${i === ATL.length - 1 || q ? 'disabled' : ''}>${I.down}</button>
+        <button class="ib" data-a="hide" data-i="${i}" aria-label="${a.sembunyi ? 'Tampilkan' : 'Sembunyikan'}" title="${a.sembunyi ? 'Tampilkan' : 'Sembunyikan'}">${a.sembunyi ? I.eyeoff : I.eye}</button>
+        <a class="ib" href="./?a=${encodeURIComponent(a.id)}" target="_blank" rel="noopener" aria-label="Lihat profil" title="Lihat profil">${I.ext}</a>
+        <button class="ib" data-a="edit" data-i="${i}" aria-label="Ubah" title="Ubah">${I.edit}</button>
+        ${bolehHapus() ? `<button class="ib bad" data-a="del" data-i="${i}" aria-label="Hapus" title="Hapus">${I.trash}</button>` : ''}
+      </div></div>`).join('') : '<div class="empty">Tidak ada atlet yang cocok.</div>';
+    isiFoto($('#daftar'));
+    $$('#daftar [data-a]').forEach(b => b.onclick = () => aksiAtlet(b.dataset.a, +b.dataset.i, b));
+  };
+  $('#cari').oninput = gambarDaftar;
+  $('#tambah').onclick = () => editAtlet(null);
+  gambarDaftar();
+}
+async function aksiAtlet(a, i, btn) {
+  const at = ATL[i]; if (!at) return;
+  if (a === 'edit') return editAtlet(i);
+  const id = at.id;
+  try {
+    btn.disabled = true;
+    if (a === 'up' || a === 'down') {
+      const d = a === 'up' ? -1 : 1;
+      await simpanAtlet(L => { const k = L.findIndex(x => x.id === id), j = k + d; if (k < 0 || j < 0 || j >= L.length) return; [L[k], L[j]] = [L[j], L[k]]; }, `Mengubah urutan ${at.nama}`);
+    } else if (a === 'hide') {
+      const jadi = !at.sembunyi;
+      await simpanAtlet(L => { const x = L.find(y => y.id === id); if (x) { if (jadi) x.sembunyi = true; else delete x.sembunyi; } }, `${jadi ? 'Menyembunyikan' : 'Menampilkan'} ${at.nama}`);
+      toast(jadi ? `${at.panggilan || at.nama} disembunyikan dari web` : `${at.panggilan || at.nama} tampil lagi di web`);
+    } else if (a === 'del') {
+      const ketik = prompt(`Hapus ${at.nama} dari web secara permanen?\nKetik HAPUS untuk melanjutkan. (Pilih "Sembunyikan" bila hanya ingin menyembunyikan.)`);
+      if (ketik !== 'HAPUS') { btn.disabled = false; return; }
+      await simpanAtlet(L => { const k = L.findIndex(x => x.id === id); if (k >= 0) L.splice(k, 1); }, `Menghapus atlet ${at.nama}`);
+      toast(`${at.nama} dihapus`);
+    }
+    vAtlet();
+  } catch (e) { toast('Gagal: ' + errMsg(e), true); btn.disabled = false; }
+}
+
+/* laci formulir atlet */
+function editAtlet(i) {
+  const baru = i == null;
+  const a = baru ? { id: '', nama: '', panggilan: '', gender: '', lahir: '', bulanLahir: '', kota: 'Kota Tangerang, Banten', sekolah: '', klub: 'SuperNova Atletik', sejak: new Date().getFullYear(), foto: '', nomor: [], kategori: '', pb: [], prestasi: [], motto: '', idola: '', instagram: '', tiktok: '' } : JSON.parse(JSON.stringify(ATL[i]));
+  a.pb ||= []; a.prestasi ||= []; a.nomor ||= [];
+  const tgt = a.target ? JSON.parse(JSON.stringify(a.target)) : { event: '', waktu: [] };
+  let fotoBaru = '';
+  const yr = new Date().getFullYear();
+  const dr = document.createElement('div'); dr.className = 'drawer'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true');
+  dr.innerHTML = `<div class="pane">
+    <header><h3>${baru ? 'Tambah atlet' : 'Ubah ' + esc(a.panggilan || a.nama)}</h3><button class="ib" id="tutup" aria-label="Tutup">${I.x}</button></header>
+    <div class="body">
+      <div class="fs"><span class="lg">Foto</span>
+        <div class="fotobox"><img id="fprev" data-foto="${esc(a.foto || '')}" alt=""><div style="display:grid;gap:6px"><span class="btn sm">Ganti foto<input type="file" accept="image/*" id="ffile"></span><span class="small muted">Foto tegak, hanya atlet tersebut.</span></div></div>
+      </div>
+      <div class="fs"><span class="lg">Data diri</span>
+        <div class="f2"><label class="f">Nama lengkap<input id="nama" value="${esc(a.nama)}" maxlength="60"></label><label class="f">Panggilan<input id="panggilan" value="${esc(a.panggilan)}" maxlength="20"></label></div>
+        <div class="f3"><label class="f">Kategori<select id="gender"><option value="">Pilih</option>${['Putra', 'Putri'].map(g => `<option ${a.gender === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+          <label class="f">Bulan lahir<select id="bulanLahir"><option value="">-</option>${BLN.map((b, k) => `<option value="${k + 1}" ${+a.bulanLahir === k + 1 ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+          <label class="f">Tahun lahir<input id="lahir" type="number" min="1980" max="${yr}" value="${esc(a.lahir)}"></label></div>
+        <div class="f2"><label class="f">Sekolah<input id="sekolah" value="${esc(a.sekolah)}"></label><label class="f">Kota<input id="kota" value="${esc(a.kota)}"></label></div>
+        <div class="f3"><label class="f">Spesialis<input id="kategori" list="kat" value="${esc(a.kategori)}"><datalist id="kat">${KATEGORI.map(k => `<option>${k}</option>`).join('')}</datalist></label>
+          <label class="f">Klub<input id="klub" value="${esc(a.klub || 'SuperNova Atletik')}"></label>
+          <label class="f">Gabung sejak<input id="sejak" type="number" min="2000" max="${yr}" value="${esc(a.sejak)}"></label></div>
+        <label class="f">ID profil (alamat web)<input id="aid" value="${esc(a.id)}" placeholder="otomatis dari panggilan" ${baru ? '' : 'readonly'}></label>
+      </div>
+      <div class="fs"><span class="lg">Nomor lomba</span>
+        <div class="chips">${[...new Set([...NOMOR, ...a.nomor])].map(n => `<label><input type="checkbox" value="${esc(n)}" ${a.nomor.includes(n) ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('')}</div>
+        <label class="f">Nomor lain (pisahkan koma)<input id="nomorLain" placeholder="mis. 300m, Lari Gawang"></label>
+      </div>
+      <div class="fs"><span class="lg">Catatan waktu terbaik (PB)</span><div class="rep" id="pb"></div></div>
+      <div class="fs"><span class="lg">Prestasi</span><div class="rep" id="pr"></div></div>
+      <div class="fs"><span class="lg">Target</span>
+        <label class="f">Menuju kejuaraan<input id="tEvent" value="${esc(tgt.event)}" placeholder="mis. Season 2027 (kosongkan bila tidak ada)"></label>
+        <div class="rep" id="tg"></div>
+      </div>
+      <div class="fs"><span class="lg">Lainnya</span>
+        <label class="f">Motto<textarea id="motto" maxlength="160">${esc(a.motto)}</textarea></label>
+        <div class="f3"><label class="f">Idola<input id="idola" value="${esc(a.idola)}"></label><label class="f">Instagram<input id="instagram" value="${esc(a.instagram)}" placeholder="tanpa @"></label><label class="f">TikTok<input id="tiktok" value="${esc(a.tiktok)}" placeholder="tanpa @"></label></div>
+      </div>
+    </div>
+    <footer><button class="btn" id="batal" type="button">Batal</button><button class="btn pri" id="simpan" type="button">${baru ? 'Tambah & tayangkan' : 'Simpan perubahan'}</button></footer>
+  </div>`;
+  document.body.appendChild(dr);
+  isiFoto(dr);
+  const tutup = () => { dr.remove(); document.removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key === 'Escape') tutup(); };
+  document.addEventListener('keydown', esc_);
+  $('#tutup', dr).onclick = $('#batal', dr).onclick = tutup;
+  dr.onclick = e => { if (e.target === dr) tutup(); };
+  $('#ffile', dr).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { fotoBaru = await kompres(f); $('#fprev', dr).src = fotoBaru; } catch (er) { toast(er.message, true); } };
+
+  const rep = (box, arr, kind) => {
+    const draw = () => {
+      box.innerHTML = arr.map((x, k) => {
+        if (kind === 'pb') return `<div class="ri"><div class="f3"><input data-k="nomor" data-i="${k}" value="${esc(x.nomor)}" placeholder="Nomor" list="nl"><input data-k="tampil" data-i="${k}" value="${esc(x.tampil || fmt(x.detik))}" placeholder="Waktu (5:30 / 12.45)"><input data-k="tahun" data-i="${k}" value="${esc(x.tahun)}" placeholder="Tahun"></div><div class="f2"><input data-k="event" data-i="${k}" value="${esc(x.event)}" placeholder="Nama lomba"><input data-k="tempat" data-i="${k}" value="${esc(x.tempat)}" placeholder="Tempat"></div><button type="button" class="ib bad del" data-del="${k}" aria-label="Hapus">${I.x}</button></div>`;
+        if (kind === 'pr') return `<div class="ri"><div class="f2"><input data-k="event" data-i="${k}" value="${esc(x.event)}" placeholder="Kejuaraan"><input data-k="nomor" data-i="${k}" value="${esc(x.nomor)}" placeholder="Nomor" list="nl"></div><div class="f3"><input data-k="hasil" data-i="${k}" value="${esc(x.hasil)}" placeholder="Hasil (Juara 1…)"><select data-k="medali" data-i="${k}"><option value="">Medali: otomatis</option>${[['gold', 'Emas'], ['silver', 'Perak'], ['bronze', 'Perunggu'], ['none', 'Tanpa medali']].map(([v, t]) => `<option value="${v}" ${x.medali === v ? 'selected' : ''}>${t}</option>`).join('')}</select><input data-k="tahun" data-i="${k}" value="${esc(x.tahun)}" placeholder="Tahun"></div><button type="button" class="ib bad del" data-del="${k}" aria-label="Hapus">${I.x}</button></div>`;
+        return `<div class="ri"><div class="f3"><input data-k="nomor" data-i="${k}" value="${esc(x.nomor)}" placeholder="Nomor" list="nl"><input data-k="daritampil" data-i="${k}" value="${esc(x.daritampil ?? fmt(x.dari))}" placeholder="Waktu sekarang"><input data-k="ketampil" data-i="${k}" value="${esc(x.ketampil ?? fmt(x.ke))}" placeholder="Target waktu"></div><input data-k="tampil" data-i="${k}" value="${esc(x.tampil)}" placeholder="Teks target (mis. sub 2:00)"><button type="button" class="ib bad del" data-del="${k}" aria-label="Hapus">${I.x}</button></div>`;
+      }).join('') + `<datalist id="nl">${NOMOR.map(n => `<option>${n}</option>`).join('')}</datalist><button type="button" class="btn sm add">＋ Tambah ${kind === 'pb' ? 'catatan waktu' : kind === 'pr' ? 'prestasi' : 'target'}</button>`;
+      $('.add', box).onclick = () => { arr.push(kind === 'pb' ? { nomor: '', tampil: '', event: '', tempat: '', tahun: yr } : kind === 'pr' ? { event: '', nomor: '', hasil: 'Juara 1', medali: '', tahun: yr } : { nomor: '', daritampil: '', ketampil: '', tampil: '' }); draw(); };
+      $$('[data-del]', box).forEach(b => b.onclick = () => { arr.splice(+b.dataset.del, 1); draw(); });
+      $$('[data-k]', box).forEach(el => el.oninput = el.onchange = () => { arr[+el.dataset.i][el.dataset.k] = el.value; });
+    };
+    draw();
+  };
+  rep($('#pb', dr), a.pb, 'pb'); rep($('#pr', dr), a.prestasi, 'pr'); rep($('#tg', dr), tgt.waktu, 'tg');
+
+  $('#simpan', dr).onclick = async () => {
+    const v = id => ($('#' + id, dr).value || '').trim();
+    const out = { ...a, nama: v('nama'), panggilan: v('panggilan') || v('nama').split(' ')[0], gender: v('gender'), lahir: +v('lahir') || '', bulanLahir: +v('bulanLahir') || '', sekolah: v('sekolah'), kota: v('kota'), kategori: v('kategori'), klub: v('klub') || 'SuperNova Atletik', sejak: +v('sejak') || '', motto: v('motto'), idola: v('idola'), instagram: v('instagram').replace(/^@/, ''), tiktok: v('tiktok').replace(/^@/, '') };
+    out.nomor = [...$$('.chips input:checked', dr).map(x => x.value), ...v('nomorLain').split(',').map(s => s.trim()).filter(Boolean)];
+    out.nomor = [...new Set(out.nomor)];
+    out.pb = a.pb.filter(p => p.nomor && keDetik(p.tampil) != null).map(p => ({ nomor: p.nomor.trim(), detik: keDetik(p.tampil), tampil: String(p.tampil).trim(), event: (p.event || '').trim(), tempat: (p.tempat || '').trim(), tahun: +p.tahun || '' }));
+    out.prestasi = a.prestasi.filter(p => p.event).map(p => ({ tahun: +p.tahun || '', event: p.event.trim(), nomor: (p.nomor || '').trim(), hasil: (p.hasil || '').trim(), medali: p.medali === 'none' ? '' : (p.medali || medali(p.hasil)) }));
+    const tw = tgt.waktu.filter(g => g.nomor && (g.ketampil || g.ke)).map(g => { const dari = g.daritampil !== undefined ? keDetik(g.daritampil) : g.dari, ke = g.ketampil !== undefined ? keDetik(g.ketampil) : g.ke; const o = { nomor: g.nomor.trim(), ke, tampil: (g.tampil || '').trim() || fmt(ke) }; if (dari) o.dari = dari; return o; });
+    if (v('tEvent') && tw.length) out.target = { event: v('tEvent'), waktu: tw }; else delete out.target;
+    const kurang = [!out.nama && 'nama', !out.gender && 'kategori putra/putri', !out.lahir && 'tahun lahir', !out.kategori && 'spesialis'].filter(Boolean);
+    if (kurang.length) return toast('Lengkapi: ' + kurang.join(', '), true);
+    const btn = $('#simpan', dr); btn.disabled = true; btn.textContent = 'Menyimpan…';
+    try {
+      if (fotoBaru) out.foto = await unggahFoto(fotoBaru);
+      if (!out.foto) out.foto = 'assets/supernova-logo.webp';
+      if (baru) {
+        let id = slug(v('aid') || out.panggilan), k = 2; const ada = new Set(ATL.map(x => x.id));
+        while (ada.has(id)) id = slug(v('aid') || out.panggilan) + '-' + k++;
+        out.id = id;
+        await simpanAtlet(L => { L.push(out); }, `Menambah atlet ${out.nama}`);
+      } else {
+        await simpanAtlet(L => { const k = L.findIndex(x => x.id === a.id); if (k >= 0) L[k] = out; else L.push(out); }, `Mengubah data ${out.nama}`);
+      }
+      toast(`${out.panggilan} tersimpan & tampil di web ✓`); tutup(); if (VIEW === 'atlet') vAtlet(); else buka('atlet');
+    } catch (e) { toast('Gagal menyimpan: ' + errMsg(e), true); btn.disabled = false; btn.textContent = baru ? 'Tambah & tayangkan' : 'Simpan perubahan'; }
+  };
+  setTimeout(() => $('#nama', dr).focus(), 50);
+}
+
+/* ---------- KIRIMAN ---------- */
+function vKiriman() {
+  const urut = { menunggu: 0, ditolak: 1, disetujui: 2 };
+  const rows = [...SUBS].sort((x, y) => (urut[x.status] ?? 3) - (urut[y.status] ?? 3) || (y.diperbarui?.seconds || 0) - (x.diperbarui?.seconds || 0));
+  $('#view').innerHTML = rows.length ? `<div class="subs">${rows.map(r => {
+    const d = JSON.parse(r.json || '{}'), lama = ATL.find(a => a.id === r.idAtlet);
+    const umur = d.lahir ? new Date().getFullYear() - d.lahir : '?';
+    const pill = r.status === 'disetujui' ? '<span class="pill ok">Tayang</span>' : r.status === 'ditolak' ? '<span class="pill bad">Perlu perbaikan</span>' : '<span class="pill warn">Menunggu</span>';
+    return `<article class="sub" data-id="${esc(r.id)}">
+      ${r.foto ? `<img src="${esc(r.foto)}" alt="Foto ${esc(d.nama)}">` : lama ? `<img data-foto="${esc(lama.foto)}" alt="">` : '<img alt="">'}
+      <div class="bd"><b>${esc(d.nama)} ${pill}</b>
+        <span class="muted">${esc(r.email)}</span>
+        <span>${esc(d.gender)} · ${umur} th · ${esc(d.kategori)} · ${esc(d.sekolah)}</span>
+        <span>${(d.nomor || []).map(n => '#' + esc(n)).join(' ')}</span>
+        <span>${lama ? `<b>Memperbarui profil:</b> ${esc(lama.nama)}` : '<b>Atlet baru</b>'}</span>
+        ${(d.pb || []).map(p => `<span>PB ${esc(p.nomor)}: <b>${esc(p.tampil)}</b> · ${esc(p.event)} ${esc(p.tahun)}</span>`).join('')}
+        ${(d.prestasi || []).map(p => `<span>🏅 ${esc(p.hasil)} ${esc(p.nomor)} · ${esc(p.event)} ${esc(p.tahun)}</span>`).join('')}
+        ${d.motto ? `<span class="muted">“${esc(d.motto)}”</span>` : ''}
+        <span>Izin orang tua: ${r.izinOrtu ? '✓ ya' : '✗ belum'}</span>
+        ${r.catatan ? `<span class="muted">Catatan: ${esc(r.catatan)}</span>` : ''}
+      </div>
+      <div class="ft"><button class="btn pri sm" data-a="ok" type="button">${r.status === 'disetujui' ? 'Tayangkan ulang' : 'Setujui & tayangkan'}</button><button class="btn bad sm" data-a="no" type="button">Minta perbaikan</button></div>
+    </article>`;
+  }).join('')}</div>` : '<div class="card empty">Belum ada kiriman dari atlet. Bagikan tautan Login Atlet ke grup atlet.</div>';
+  isiFoto($('#view'));
+  $$('.sub').forEach(el => {
+    const r = SUBS.find(x => x.id === el.dataset.id);
+    $('[data-a=ok]', el).onclick = e => setujui(r, e.currentTarget);
+    $('[data-a=no]', el).onclick = e => tolak(r, e.currentTarget);
+  });
+}
+async function setujui(r, btn) {
+  const d = JSON.parse(r.json || '{}');
+  if (!r.izinOrtu && !confirm('Izin orang tua belum dicentang. Tetap tayangkan?')) return;
+  btn.disabled = true; btn.textContent = 'Menayangkan…';
+  try {
+    const foto = r.foto ? await unggahFoto(r.foto) : '';
+    const bersih = { nama: d.nama, panggilan: d.panggilan, gender: d.gender, lahir: d.lahir, bulanLahir: d.bulanLahir, kota: d.kota, sekolah: d.sekolah, sejak: d.sejak, nomor: d.nomor || [], kategori: d.kategori,
+      pb: (d.pb || []).map(p => ({ nomor: p.nomor, detik: p.detik ?? keDetik(p.tampil), tampil: p.tampil, event: p.event, tempat: p.tempat, tahun: p.tahun })),
+      prestasi: (d.prestasi || []).map(p => ({ tahun: p.tahun, event: p.event, nomor: p.nomor, hasil: p.hasil, medali: p.medali ?? medali(p.hasil) })),
+      motto: d.motto || '', idola: d.idola || '', instagram: d.instagram || '', tiktok: d.tiktok || '' };
+    let idT = r.idAtlet && ATL.some(a => a.id === r.idAtlet) ? r.idAtlet : (r.idTayang && ATL.some(a => a.id === r.idTayang) ? r.idTayang : '');
+    await simpanAtlet(L => {
+      const k = idT ? L.findIndex(a => a.id === idT) : -1;
+      if (k >= 0) { L[k] = { ...L[k], ...bersih, foto: foto || L[k].foto }; }
+      else {
+        let id = slug(bersih.panggilan || bersih.nama), n = 2; const ada = new Set(L.map(a => a.id)); const dasar = id;
+        while (ada.has(id)) id = dasar + '-' + n++;
+        idT = id; L.push({ id, klub: 'SuperNova Atletik', ...bersih, foto: foto || 'assets/supernova-logo.webp' });
+      }
+    }, `Menyetujui kiriman ${d.nama}`);
+    if (!CONTOH) await FS.updateDoc(FS.doc(db, 'sn_kiriman', r.id), { status: 'disetujui', idTayang: idT, catatan: '' });
+    r.status = 'disetujui'; r.idTayang = idT; r.catatan = '';
+    toast(`${d.nama} tayang di web ✓`); kerangka();
+  } catch (e) { toast('Gagal: ' + errMsg(e), true); btn.disabled = false; btn.textContent = 'Setujui & tayangkan'; }
+}
+async function tolak(r, btn) {
+  const d = JSON.parse(r.json || '{}');
+  const catatan = prompt(`Catatan untuk ${d.nama} (apa yang perlu diperbaiki)?`, r.catatan || ''); if (catatan === null) return;
+  btn.disabled = true;
+  try {
+    if (!CONTOH) await FS.updateDoc(FS.doc(db, 'sn_kiriman', r.id), { status: 'ditolak', catatan: catatan.slice(0, 200) });
+    r.status = 'ditolak'; r.catatan = catatan.slice(0, 200); catat(`Meminta perbaikan kiriman ${d.nama}`);
+    toast('Dikembalikan ke atlet'); kerangka();
+  } catch (e) { toast('Gagal: ' + errMsg(e), true); btn.disabled = false; }
+}
+
+/* ---------- ADMIN (khusus Super Admin) ---------- */
+async function vAdmin() {
+  if (!isSuper()) return buka('ringkasan');
+  if (CONTOH) { $('#view').innerHTML = '<div class="card muted">Mode contoh: daftar admin tampil setelah Anda masuk sebagai Super Admin.</div>'; return; }
+  $('#view').innerHTML = '<div class="load">Memuat daftar admin…</div>';
+  let rows = [];
+  try { const q = await FS.getDocs(FS.collection(db, 'sn_admin')); rows = q.docs.map(x => ({ id: x.id, ...x.data() })); } catch (e) { $('#view').innerHTML = `<div class="card">Gagal memuat: ${esc(errMsg(e))}</div>`; return; }
+  $('#view').innerHTML = `
+  <div class="card"><h2>Tambah admin</h2>
+    <p class="small muted" style="margin:0 0 10px">Orang ini masuk ke <b>admin.html</b> dengan akun Google-nya (harus Gmail/Google yang sama).</p>
+    <div class="f3" style="align-items:end">
+      <label class="f">Email Google<input id="em" type="email" placeholder="nama@gmail.com"></label>
+      <label class="f">Nama<input id="nm" placeholder="mis. Coach Budi"></label>
+      <label class="f">Peran<select id="pr"><option value="admin">Admin — kelola semua atlet</option><option value="editor">Editor — ubah & setujui, tanpa hapus</option></select></label>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn pri" id="add" type="button">＋ Tambahkan</button></div>
+  </div>
+  <div class="card"><h2>Daftar admin</h2>
+    <table><thead><tr><th>Nama / Email</th><th>Peran</th><th>Ditambahkan</th><th></th></tr></thead><tbody>
+      <tr><td><b>${esc(ME.user.displayName || 'Pemilik')}</b><br><span class="muted small">${esc(OWNER)}</span></td><td><span class="role super">SUPER ADMIN</span></td><td class="muted small">Pemilik</td><td></td></tr>
+      ${rows.map(r => `<tr><td><b>${esc(r.nama || '-')}</b><br><span class="muted small">${esc(r.id)}</span></td>
+        <td><select data-peran="${esc(r.id)}" aria-label="Peran ${esc(r.id)}"><option value="admin" ${r.peran !== 'editor' ? 'selected' : ''}>Admin</option><option value="editor" ${r.peran === 'editor' ? 'selected' : ''}>Editor</option></select></td>
+        <td class="muted small">${r.ditambah?.seconds ? new Date(r.ditambah.seconds * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</td>
+        <td><button class="btn bad sm" data-hapus="${esc(r.id)}" type="button">Cabut akses</button></td></tr>`).join('')}
+    </tbody></table>
+    ${rows.length ? '' : '<p class="small muted">Belum ada admin lain.</p>'}
+  </div>
+  <div class="card small muted"><b style="color:var(--ink)">Hak akses</b><br>
+    <b>Super Admin</b>: semua menu + kelola admin + edit teks/gambar halaman. ·
+    <b>Admin</b>: tambah, ubah, urutkan, sembunyikan, hapus atlet; setujui kiriman. ·
+    <b>Editor</b>: ubah atlet dan setujui kiriman, tanpa hapus.</div>`;
+  $('#add').onclick = async () => {
+    const em = $('#em').value.trim().toLowerCase(), nm = $('#nm').value.trim(), pr = $('#pr').value;
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)) return toast('Email belum benar', true);
+    if (em === OWNER) return toast('Itu akun Super Admin', true);
+    try { await FS.setDoc(FS.doc(db, 'sn_admin', em), { nama: nm, peran: pr, ditambah: FS.serverTimestamp(), oleh: ME.user.email }); catat(`Menambah ${pr} ${em}`); toast('Admin ditambahkan ✓'); vAdmin(); }
+    catch (e) { toast('Gagal: ' + errMsg(e), true); }
+  };
+  $$('[data-peran]').forEach(s => s.onchange = async () => { try { await FS.updateDoc(FS.doc(db, 'sn_admin', s.dataset.peran), { peran: s.value }); catat(`Mengubah peran ${s.dataset.peran} menjadi ${s.value}`); toast('Peran diubah ✓'); } catch (e) { toast('Gagal: ' + errMsg(e), true); } });
+  $$('[data-hapus]').forEach(b => b.onclick = async () => {
+    if (!confirm(`Cabut akses admin ${b.dataset.hapus}?`)) return;
+    try { await FS.deleteDoc(FS.doc(db, 'sn_admin', b.dataset.hapus)); catat(`Mencabut akses ${b.dataset.hapus}`); toast('Akses dicabut'); vAdmin(); } catch (e) { toast('Gagal: ' + errMsg(e), true); }
+  });
+}
+
+/* ---------- RIWAYAT ---------- */
+async function vRiwayat() {
+  if (CONTOH) { $('#view').innerHTML = '<div class="card muted">Mode contoh: riwayat aktivitas tampil setelah masuk.</div>'; return; }
+  $('#view').innerHTML = '<div class="load">Memuat riwayat…</div>';
+  try {
+    const q = await FS.getDocs(FS.query(FS.collection(db, 'sn_log'), FS.orderBy('waktu', 'desc'), FS.limit(80)));
+    const rows = q.docs.map(x => x.data());
+    $('#view').innerHTML = `<div class="card"><h2>Aktivitas terakhir</h2>${rows.length ? `<table><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Oleh</th></tr></thead><tbody>${rows.map(r => `<tr><td class="muted small" style="white-space:nowrap">${r.waktu?.seconds ? new Date(r.waktu.seconds * 1000).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'}</td><td>${esc(r.aksi)}</td><td class="small">${esc(r.nama || r.oleh)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Belum ada aktivitas.</p>'}</div>`;
+  } catch (e) { $('#view').innerHTML = `<div class="card">Gagal memuat riwayat: ${esc(errMsg(e))}</div>`; }
+}
+
+/* ---------- mulai ---------- */
+const CONTOH = new URLSearchParams(location.search).has('contoh');
+if (CONTOH) {
+  ME = { user: { email: 'contoh@supernova', displayName: 'Mode contoh', photoURL: '' }, peran: 'super' };
+  ATL = JSON.parse(JSON.stringify(window.ATLET || []));
+  SUBS = [{ id: 'c1', email: 'atlet.contoh@gmail.com', status: 'menunggu', izinOrtu: true, idAtlet: '', foto: '', json: JSON.stringify({ nama: 'Budi Santoso', panggilan: 'Budi', gender: 'Putra', lahir: 2011, kategori: 'Sprint', sekolah: 'SMPN 5 Kota Tangerang', nomor: ['100m', '200m'], pb: [{ nomor: '100m', tampil: '12.45', event: 'POPDA', tahun: 2026 }], prestasi: [{ hasil: 'Juara 2', nomor: '100m', event: 'POPDA Banten', tahun: 2026 }], motto: 'Lari terus.' }) }];
+  const h = location.hash.slice(1); VIEW = MENU.some(m => m.id === h) ? h : 'ringkasan';
+  kerangka();
+  $('#keluar').onclick = () => location.href = 'admin.html';
+} else FA.getRedirectResult(auth).catch(e => toast('Gagal masuk: ' + (e.code || e.message), true));
+if (!CONTOH) FA.onAuthStateChanged(auth, async u => {
+  if (!u) { ME = null; return layarMasuk(); }
+  root.innerHTML = '<div class="load">Memeriksa akses…</div>';
+  const peran = await cekPeran(u);
+  if (!peran) { await FA.signOut(auth); return layarMasuk(`Akun ${esc(u.email)} belum terdaftar sebagai admin. Minta Super Admin menambahkan email ini.`); }
+  ME = { user: u, peran };
+  try { await Promise.all([muatData(), muatKiriman()]); }
+  catch (e) { root.innerHTML = `<div class="load">Gagal memuat data: ${esc(errMsg(e))}</div>`; return; }
+  const h = location.hash.slice(1); VIEW = MENU.some(m => m.id === h && (!m.super || isSuper())) ? h : 'ringkasan';
+  kerangka();
+});
+</script>
+</body>
+</html>
