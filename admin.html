@@ -72,7 +72,7 @@ a{color:var(--navy)}
 .sp{flex:1}
 .search{flex:1;min-width:180px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:800}
-.pill.lv-elite{background:var(--gold2);color:#2a2008}.pill.lv-progressive{background:var(--navy);color:#fff}.pill.lv-beginner{background:var(--navysoft);color:var(--navy)}
+.pill.lv-elite{background:var(--gold2);color:#2a2008}.pill.lv-progressive{background:var(--navy);color:#fff}.pill.lv-junior{background:#e3f1f8;color:#1d4f7a}.pill.lv-beginner{background:var(--navysoft);color:var(--navy)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:.8rem;cursor:pointer}.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .lvsel{min-height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 8px;font-size:.8rem;font-weight:700}
 .pill.ok{background:var(--oksoft);color:var(--ok)}.pill.warn{background:var(--warnsoft);color:var(--warn)}.pill.bad{background:var(--badsoft);color:var(--bad)}.pill.mut{background:var(--soft);color:var(--mut)}
@@ -202,7 +202,7 @@ const errMsg = e => e?.code === 'permission-denied' ? 'akses ditolak (akun ini b
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const NOMOR = ['60m', '80m', '100m', '200m', '400m', '800m', '1000m', '1500m', '3000m', '5K', '10K', 'Half Marathon', 'Estafet 4×100m', 'Estafet 4×400m', 'Lompat Jauh', 'Tolak Peluru'];
 const KATEGORI = ['Sprint', 'Middle Distance', 'Long Distance', 'Lompat', 'Lempar'];
-const LEVEL = ['Elite', 'Progressive', 'Beginner'];
+const LEVEL = ['Elite', 'Progressive', 'Junior', 'Beginner'];
 const pillLevel = l => l ? `<span class="pill lv-${l.toLowerCase()}">${l}</span>` : '<span class="pill mut">Tanpa label</span>';
 const keDetik = s => { s = String(s || '').trim().replace(',', '.').replace(/^sub\s*/i, ''); if (!s) return null; const p = s.split(':').map(Number); if (p.some(isNaN)) return null; return +(p.reduce((a, v) => a * 60 + v, 0)).toFixed(2); };
 const fmt = d => { if (d == null || d === '') return ''; const m = Math.floor(d / 60), s = d - m * 60; return m ? `${m}:${s.toFixed(s % 1 ? 2 : 0).padStart(s % 1 ? 5 : 2, '0')}` : s.toFixed(2); };
@@ -358,7 +358,7 @@ function vRingkasan() {
     <div class="stat ${menunggu.length ? 'warn' : ''}"><small>Kiriman menunggu</small><b>${menunggu.length}</b></div>
     <div class="stat"><small>Total medali</small><b>${medal}</b></div>
   </div>
-  <div class="grid4">${LEVEL.map(l => `<div class="stat"><small>${l}</small><b>${ATL.filter(a => a.level === l).length}</b></div>`).join('')}<div class="stat"><small>Tanpa label</small><b>${ATL.filter(a => !a.level).length}</b></div></div>
+  <div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${LEVEL.map(l => `<div class="stat"><small>${l}</small><b>${ATL.filter(a => a.level === l).length}</b></div>`).join('')}<div class="stat"><small>Tanpa label</small><b>${ATL.filter(a => !a.level).length}</b></div></div>
   <div class="card"><h2>Pintasan</h2><div class="links">
     <button class="btn pri" data-go="atlet-baru" type="button">＋ Tambah atlet</button>
     <button class="btn" data-go="kiriman" type="button">Periksa kiriman${menunggu.length ? ` (${menunggu.length})` : ''}</button>
