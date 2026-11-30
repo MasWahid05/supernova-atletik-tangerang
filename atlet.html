@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Isi Profil Atlet — SuperNova Atletik Tangerang</title>
+<title>Login — SuperNova Atletik Tangerang</title>
 <meta name="description" content="Halaman atlet SuperNova Atletik Tangerang: masuk dengan Google lalu isi profil, catatan waktu terbaik dan prestasi sendiri.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
@@ -189,7 +189,7 @@ const ADMIN = 'syaifudinwahid05@gmail.com';
 const CFG = { apiKey: 'AIzaSyCT1BcG3hehn6LhQeJ4RYQZA3TMcugfSsI', authDomain: 'victoria-swimming-club.firebaseapp.com', projectId: 'victoria-swimming-club', appId: '1:308202377929:web:9d1c59c3a9b2a2d20b7318' };
 const G = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const [{ initializeApp }, FA, FS] = await Promise.all([import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')]);
-const fb = initializeApp(CFG, 'supernova-atlet');
+const fb = initializeApp(CFG, 'supernova');
 const auth = FA.getAuth(fb), db = FS.getFirestore(fb);
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -249,15 +249,15 @@ function kompres(file) {
 
 /* ---------- login ---------- */
 function layarMasuk() {
-  $('#judul').textContent = 'Profil Atlet'; $('#bagikanAtas').hidden = true;
+  $('#judul').textContent = 'Login'; $('#bagikanAtas').hidden = true;
   app.innerHTML = `<div class="login">
     <img class="logo" src="assets/supernova-logo.webp" alt="" width="84" height="84">
     <h2>SuperNova</h2><div class="sub">Atletik Tangerang</div>
-    <p>Masuk untuk mengisi profil atletmu sendiri: foto, catatan waktu terbaik, dan prestasi.</p>
+    <p>Atlet: masuk untuk mengisi profilmu sendiri (foto, catatan waktu terbaik, prestasi).<br>Admin: otomatis masuk ke panel admin.</p>
     <button class="gbtn" id="masuk" type="button"><span class="g"><svg width="14" height="14" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></span>Masuk dengan Google</button>
     <small>Profil baru tampil di web setelah diperiksa Coach. Untuk atlet di bawah 18 tahun, isi bersama orang tua.</small>
   </div>
-  <div class="login2">Bukan atlet? <a href="./">Lihat web klub</a> · <a href="admin.html">Masuk sebagai admin</a></div>`;
+  <div class="login2">Hanya melihat-lihat? <a href="./">Kembali ke web klub</a></div>`;
   $('#masuk').onclick = async () => {
     const prov = new FA.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
     try { await FA.signInWithPopup(auth, prov); }
@@ -572,11 +572,13 @@ async function layarAdmin(u) {
 const DEMO = new URLSearchParams(location.search).has('demo');
 if (DEMO) { const u = { uid: 'demo', email: 'contoh@gmail.com', displayName: 'Atlet Contoh' }; state = { foto: '', data: kosong(u), doc: null, step: 'pilih' }; gambar(u, false); }
 else FA.getRedirectResult(auth).catch(e => toast('Gagal masuk: ' + (e.code || e.message)));
-if (!DEMO) FA.onAuthStateChanged(auth, u => {
+// Satu pintu "Login": Super Admin & admin terdaftar langsung ke panel admin, akun lain ke halaman atlet
+if (!DEMO) FA.onAuthStateChanged(auth, async u => {
   if (!u) return layarMasuk();
-  const isAdmin = u.email === ADMIN && u.emailVerified;
-  if (isAdmin && location.hash === '#kiriman') { location.href = 'admin.html#kiriman'; return; }
-  layarProfil(u, isAdmin);
+  let admin = u.email === ADMIN && u.emailVerified;
+  if (!admin) { try { admin = (await FS.getDoc(FS.doc(db, 'sn_admin', (u.email || '').toLowerCase()))).exists(); } catch (e) { admin = false; } }
+  if (admin && !new URLSearchParams(location.search).has('sebagai-atlet')) { app.innerHTML = '<div class="load">Membuka panel admin…</div>'; location.replace('admin.html' + (location.hash || '')); return; }
+  layarProfil(u, u.email === ADMIN && u.emailVerified);
 });
 </script>
 </body>

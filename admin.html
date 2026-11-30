@@ -190,7 +190,7 @@ const OWNER = 'syaifudinwahid05@gmail.com';
 const CFG = { apiKey: 'AIzaSyCT1BcG3hehn6LhQeJ4RYQZA3TMcugfSsI', authDomain: 'victoria-swimming-club.firebaseapp.com', projectId: 'victoria-swimming-club', appId: '1:308202377929:web:9d1c59c3a9b2a2d20b7318' };
 const G = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const [{ initializeApp }, FA, FS] = await Promise.all([import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')]);
-const fb = initializeApp(CFG, 'supernova-admin');
+const fb = initializeApp(CFG, 'supernova');
 const auth = FA.getAuth(fb), db = FS.getFirestore(fb);
 const CMS_DOC = FS.doc(db, 'cms', 'site_supernova');
 
@@ -327,7 +327,7 @@ function kerangka() {
     <aside class="side">
       <div class="brand"><img src="assets/supernova-logo.webp" alt=""><div><b>SuperNova</b><small>Admin Panel</small></div></div>
       <nav class="nav" aria-label="Menu admin">${MENU.filter(m => !m.super || isSuper()).map(m => `<button type="button" data-v="${m.id}" ${VIEW === m.id ? 'aria-current="page"' : ''}>${I[m.i]}<span>${m.t}</span>${m.id === 'kiriman' && menunggu ? `<span class="cnt">${menunggu}</span>` : ''}</button>`).join('')}</nav>
-      <div class="foot"><a href="./" target="_blank" rel="noopener">↗ Lihat web klub</a><a href="atlet.html" target="_blank" rel="noopener">↗ Halaman Login Atlet</a></div>
+      <div class="foot"><a href="./" target="_blank" rel="noopener">↗ Lihat web klub</a><a href="atlet.html?sebagai-atlet=1&demo=1" target="_blank" rel="noopener">↗ Lihat halaman atlet</a></div>
     </aside>
     <div class="main">
       <header class="topbar"><h1 id="judul"></h1>
@@ -364,13 +364,13 @@ function vRingkasan() {
     <button class="btn" data-go="kiriman" type="button">Periksa kiriman${menunggu.length ? ` (${menunggu.length})` : ''}</button>
     <a class="btn" href="./" target="_blank" rel="noopener">Lihat web ${I.ext.replace('<svg', '<svg width="15" height="15"')}</a>
     ${isSuper() ? `<a class="btn" href="./?admin=1" target="_blank" rel="noopener">Edit teks & gambar halaman ${I.ext.replace('<svg', '<svg width="15" height="15"')}</a>` : ''}
-    <button class="btn" id="salin" type="button">Salin tautan Login Atlet</button>
+    <button class="btn" id="salin" type="button">Salin tautan Login untuk atlet</button>
   </div></div>
   <div class="card"><h2>Kiriman terbaru</h2>${menunggu.length ? `<table><thead><tr><th>Nama</th><th>Email</th><th>Jenis</th><th></th></tr></thead><tbody>${menunggu.slice(0, 5).map(s => { const d = JSON.parse(s.json || '{}'); return `<tr><td><b>${esc(d.nama)}</b></td><td class="muted">${esc(s.email)}</td><td>${s.idAtlet ? 'Perbarui profil' : 'Atlet baru'}</td><td><button class="btn sm" data-go="kiriman" type="button">Periksa</button></td></tr>`; }).join('')}</tbody></table>` : '<p class="muted small" style="margin:0">Tidak ada kiriman yang menunggu.</p>'}</div>
   <div class="card"><h2>Cara kerja</h2><ul class="small muted" style="margin:0;padding-left:18px;display:grid;gap:4px">
     <li>Perubahan di menu <b>Atlet</b> langsung tampil di web untuk semua pengunjung.</li>
     <li>Urutan di daftar = urutan kartu atlet di web. Atlet yang disembunyikan tidak tampil, datanya tetap tersimpan.</li>
-    <li>Atlet mengisi profil sendiri lewat <b>Login Atlet</b>; kirimannya baru tampil setelah disetujui di menu <b>Kiriman</b>.</li>
+    <li>Atlet mengisi profil sendiri lewat tombol <b>Login</b> di web; kirimannya baru tampil setelah disetujui di menu <b>Kiriman</b>.</li>
     ${isSuper() ? '<li>Menu <b>Admin</b>: tambahkan pelatih/pengurus sebagai Admin atau Editor.</li>' : ''}
   </ul></div>`;
   $$('[data-go]').forEach(b => b.onclick = () => b.dataset.go === 'atlet-baru' ? editAtlet(null) : buka(b.dataset.go));
@@ -560,7 +560,7 @@ function vKiriman() {
       </div>
       <div class="ft"><button class="btn pri sm" data-a="ok" type="button">${r.status === 'disetujui' ? 'Tayangkan ulang' : 'Setujui & tayangkan'}</button><button class="btn bad sm" data-a="no" type="button">Minta perbaikan</button></div>
     </article>`;
-  }).join('')}</div>` : '<div class="card empty">Belum ada kiriman dari atlet. Bagikan tautan Login Atlet ke grup atlet.</div>';
+  }).join('')}</div>` : '<div class="card empty">Belum ada kiriman dari atlet. Bagikan tautan halaman Login ke grup atlet.</div>';
   isiFoto($('#view'));
   $$('.sub').forEach(el => {
     const r = SUBS.find(x => x.id === el.dataset.id);
