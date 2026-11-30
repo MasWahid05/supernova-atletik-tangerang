@@ -150,7 +150,19 @@ footer{text-align:center;color:var(--mut);font-size:.8rem}
 <script src="data.js?v=4"></script>
 <script src="https://syaifudinwahid.vercel.app/cms/cms.js?v=3" data-site="supernova" data-globals="ATLET"></script>
 <script>
-(window.cmsReady||Promise.resolve()).then(()=>{
+// Profil kiriman atlet (atlet.html) yang sudah disetujui Coach: tersimpan di Firestore sn_publik
+const muatKiriman = () => fetch('https://firestore.googleapis.com/v1/projects/victoria-swimming-club/databases/(default)/documents/sn_publik?pageSize=300&key=AIzaSyCT1BcG3hehn6LhQeJ4RYQZA3TMcugfSsI', { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : {}).then(j => {
+    const L = window.ATLET = window.ATLET || [];
+    (j.documents || []).forEach(doc => {
+      let d; try { d = JSON.parse(doc.fields.json.stringValue); } catch { return; }
+      const foto = doc.fields.foto?.stringValue || '', i = L.findIndex(a => a.id === d.id), lama = i >= 0 ? L[i] : {};
+      const baru = { klub: 'SuperNova Atletik', pb: [], prestasi: [], nomor: [], motto: '', idola: '', ...lama, ...d, foto: foto || lama.foto || 'assets/supernova-logo.webp' };
+      if (!baru.target || !baru.target.waktu) delete baru.target;
+      if (i >= 0) L[i] = baru; else L.push(baru);
+    });
+  }).catch(() => {});
+(window.cmsReady||Promise.resolve()).then(muatKiriman).then(()=>{
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = d => { const m = Math.floor(d / 60), s = d - m * 60; return m ? `${m}:${s.toFixed(s % 1 ? 2 : 0).padStart(s % 1 ? 5 : 2, '0')}` : s.toFixed(2); };
 const MED = { gold: '1', silver: '2', bronze: '3' };
@@ -198,7 +210,7 @@ if (A) {
   app.innerHTML = `
   <header class="clubbar"><div class="wrap wide" style="padding:0;display:flex;align-items:center;justify-content:space-between;gap:10px">
     <a class="brand" href="./">${LOGO}<span><b>SuperNova</b><small>Atletik Tangerang</small></span></a>
-    <button class="iconbtn" id="share" aria-label="Bagikan halaman">↗</button></div></header>
+    <span style="display:flex;gap:8px;align-items:center"><a class="btn-ghost" href="atlet.html" style="min-height:40px;padding:.4rem 1rem;font-size:.85rem;white-space:nowrap">Masuk atlet</a><button class="iconbtn" id="share" aria-label="Bagikan halaman">↗</button></span></div></header>
   <section class="club-hero"><div class="wrap wide" style="padding:0">
     <div class="ch-in rv">
       <img class="ch-logo" src="assets/supernova-logo.webp" alt="Logo SuperNova Atletik Tangerang" width="168" height="168" fetchpriority="high">

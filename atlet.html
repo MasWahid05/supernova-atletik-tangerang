@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Isi Profil Atlet — SuperNova Atletik Tangerang</title>
+<meta name="description" content="Halaman atlet SuperNova Atletik Tangerang: masuk dengan Google lalu isi profil, catatan waktu terbaik dan prestasi sendiri.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafafa;--card:#fff;--ink:#141414;--mut:#737373;--line:#dbdbdb;--soft:#efefef;--navy:#1c2f63;--navy2:#2c4386;--gold:#9a7a3c;--gold2:#d7bf8a;--blue:#0095f6;--red:#ed4956;--ok:#1f8a4c;
+  --serif:'Fraunces',Georgia,serif;--sans:'Plus Jakarta Sans',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+
+/* bilah atas ala Instagram */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{width:min(470px,100%);margin:0 auto;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.top .back{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;text-decoration:none;font-size:1.3rem}
+.top .back:hover{background:var(--soft)}
+.top h1{flex:1;margin:0;font:600 1.05rem/1 var(--sans);text-align:center}
+.top .act{min-width:60px;text-align:right;background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:8px 0}
+.top .act:disabled{opacity:.35;cursor:default}
+
+main{width:min(470px,100%);margin:0 auto;padding:0 0 60px}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--card)}
+.tabs button{flex:1;padding:12px 6px;background:none;border:0;border-bottom:1px solid transparent;margin-bottom:-1px;font-weight:600;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+
+/* layar masuk */
+.login{margin:40px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:36px 28px 28px;text-align:center}
+.login .logo{width:84px;height:84px;margin:0 auto 10px}
+.login h2{margin:0;font:600 1.7rem/1.1 var(--serif);color:var(--navy)}
+.login .sub{margin:4px 0 22px;font-size:.66rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.login p{color:var(--mut);margin:0 0 22px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:10px;border:0;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+.gbtn:hover{background:var(--navy2)}
+.gbtn .g{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.login small{display:block;margin-top:18px;color:var(--mut);font-size:.78rem;line-height:1.5}
+.login2{margin:12px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px;text-align:center;font-size:.88rem}
+.login2 a{color:var(--blue);font-weight:600;text-decoration:none}
+
+/* kartu posting */
+.post{background:var(--card);border-bottom:1px solid var(--line)}
+@media (min-width:500px){.post{border:1px solid var(--line);border-radius:8px;margin-top:16px}}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ring{flex:none;width:42px;height:42px;border-radius:50%;padding:2px;background:conic-gradient(from 200deg,var(--gold2),var(--navy),var(--gold),var(--gold2))}
+.ring span{display:block;width:100%;height:100%;border-radius:50%;border:2px solid #fff;background:var(--soft) center/cover no-repeat}
+.ph .who{flex:1;min-width:0;line-height:1.25}
+.ph .who b{display:flex;align-items:center;gap:4px;font-size:.9rem}
+.ph .who small{color:var(--mut);font-size:.76rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tick{width:14px;height:14px;flex:none}
+.dots{background:none;border:0;font-size:1.2rem;letter-spacing:1px;cursor:default;color:var(--ink);padding:4px}
+
+.media{position:relative;display:block;width:100%;aspect-ratio:4/5;background:#f3f1ec;cursor:pointer;overflow:hidden}
+.media img{width:100%;height:100%;object-fit:cover}
+.media .empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--mut);text-align:center;padding:20px}
+.media .empty svg{width:72px;height:72px;color:var(--ink)}
+.media .empty b{font:600 1.25rem/1.2 var(--sans);color:var(--ink)}
+.media .chip{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.72);color:#fff;font-size:.74rem;font-weight:600;padding:6px 10px;border-radius:999px}
+.media input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.acts{display:flex;align-items:center;gap:14px;padding:8px 12px 4px}
+.acts button{background:none;border:0;padding:4px;cursor:pointer;color:var(--ink);display:grid}
+.acts svg{width:25px;height:25px}
+.acts .sp{flex:1}
+.acts .liked svg{color:var(--red);fill:var(--red)}
+.likes{padding:2px 12px;font-size:.88rem;font-weight:600}
+.cap{padding:2px 12px 10px;font-size:.9rem}
+.cap b{margin-right:6px}
+.cap textarea{width:100%;border:0;resize:none;padding:4px 0;min-height:44px;background:transparent;outline:none;font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+.tags label{position:relative}
+.tags input{position:absolute;opacity:0;pointer-events:none}
+.tags span{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--soft);font-size:.8rem;font-weight:600;color:var(--mut);cursor:pointer;user-select:none}
+.tags input:checked+span{background:#e8f3fe;color:#00376b}
+.tags input:focus-visible+span{outline:2px solid var(--navy)}
+.when{padding:0 12px 12px;font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+
+/* daftar isian ala "Tandai orang / Tambah lokasi" */
+.rows{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:12px}
+@media (min-width:500px){.rows{border:1px solid var(--line);border-radius:8px}}
+.rh{padding:14px 16px 6px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--soft);min-height:52px}
+.row:first-of-type{border-top:0}
+.row .ic{flex:none;width:24px;height:24px;color:var(--ink)}
+.row label{flex:none;width:110px;font-size:.88rem}
+.row input,.row select{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;outline:none;font-size:.9rem;text-align:right}
+.row input::placeholder{color:#a8a8a8}
+.row .two{flex:1;display:flex;gap:8px;justify-content:flex-end}
+.row .two select,.row .two input{flex:0 1 auto;width:auto}
+.list{padding:2px 16px 8px}
+.item{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border:1px solid var(--soft);border-radius:10px;margin-top:8px;position:relative}
+.item input,.item select{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font-size:.86rem;min-width:0}
+.item .full{grid-column:1/-1}
+.item .del{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.9rem;line-height:1}
+.add{display:flex;align-items:center;gap:8px;margin:10px 0 4px;background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:6px 0}
+
+.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 16px 0;font-size:.85rem;color:#333}
+.consent input{width:20px;height:20px;margin-top:1px;accent-color:var(--navy);flex:none}
+.share{display:block;width:calc(100% - 32px);margin:14px 16px 0;min-height:46px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.share:disabled{opacity:.45;cursor:default}
+.note{margin:10px 16px 0;font-size:.78rem;color:var(--mut);text-align:center;line-height:1.5}
+.status{display:flex;gap:10px;align-items:center;margin:12px 16px 0;padding:12px 14px;border-radius:10px;font-size:.86rem;background:#fff8e6;border:1px solid #f2dfaa}
+.status.ok{background:#eaf6ee;border-color:#bfe3cc}
+.status.no{background:#fdecee;border-color:#f6c6cc}
+.status a{color:var(--blue);font-weight:600}
+.me{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 16px 0;font-size:.8rem;color:var(--mut)}
+.me button{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer}
+
+/* admin: feed kiriman */
+.feed .post{margin-top:16px}
+.adm{display:flex;gap:8px;padding:10px 12px 12px}
+.adm button{flex:1;min-height:40px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.adm .yes{background:var(--blue);border-color:var(--blue);color:#fff}
+.adm .no{color:var(--red)}
+.badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff3cd;color:#7a5a00;margin-left:6px}
+.badge.ok{background:#e3f4e9;color:var(--ok)}.badge.no{background:#fde2e4;color:#a3202e}
+.det{padding:0 12px 10px;font-size:.84rem;color:#333}
+.det div{margin-top:3px}
+.empty-feed{text-align:center;color:var(--mut);padding:50px 20px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);visibility:hidden;background:#262626;color:#fff;padding:11px 18px;border-radius:10px;font-size:.88rem;font-weight:600;z-index:60;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.load{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="back" href="./" aria-label="Kembali ke web klub">‹</a>
+  <h1 id="judul">Profil Atlet</h1>
+  <button class="act" id="bagikanAtas" type="button" hidden>Bagikan</button>
+</div></header>
+<main id="app"><div class="load">Memuat…</div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=4"></script>
+<script type="module">
+/* ============================================================
+   Atlet masuk dengan Google → isi profil (gaya posting Instagram)
+   → tersimpan di Firestore sn_kiriman/{uid} berstatus "menunggu"
+   → Coach (admin) menyetujui → disalin ke sn_publik/{uid}
+   → web klub (index.html) menampilkannya.
+   Atlet di bawah umur: wajib centang izin orang tua, hanya bulan & tahun lahir.
+   ============================================================ */
+const ADMIN = 'syaifudinwahid05@gmail.com';
+const CFG = { apiKey: 'AIzaSyCT1BcG3hehn6LhQeJ4RYQZA3TMcugfSsI', authDomain: 'victoria-swimming-club.firebaseapp.com', projectId: 'victoria-swimming-club', appId: '1:308202377929:web:9d1c59c3a9b2a2d20b7318' };
+const G = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const [{ initializeApp }, FA, FS] = await Promise.all([import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')]);
+const fb = initializeApp(CFG, 'supernova-atlet');
+const auth = FA.getAuth(fb), db = FS.getFirestore(fb);
+
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const NOMOR = ['60m', '100m', '200m', '400m', '800m', '1000m', '1500m', '3000m', '5K', '10K', 'Half Marathon', 'Estafet 4×100m', 'Estafet 4×400m', 'Lompat Jauh', 'Tolak Peluru'];
+const KATEGORI = ['Sprint', 'Middle Distance', 'Long Distance', 'Lompat', 'Lempar'];
+const ATLET_LAMA = (window.ATLET || []).map(a => ({ id: a.id, nama: a.nama }));
+const ic = {
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>',
+  com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20.7 16.6A9 9 0 1 0 17 20.1L21 21z"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M22 3 9.2 10.1M22 3l-7 18-3.8-8.9L2 8.6z"/></svg>',
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M19 21l-7-6-7 6V3h14z"/></svg>',
+  cam: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="6" y="14" width="52" height="40" rx="9"/><circle cx="32" cy="34" r="11"/><path d="M22 14l4-6h12l4 6"/></svg>',
+  tick: '<svg class="tick" viewBox="0 0 24 24"><path fill="#1c2f63" d="M12 1l2.6 2.2 3.4-.4.9 3.3 3 1.7-1.4 3.2 1.4 3.2-3 1.7-.9 3.3-3.4-.4L12 23l-2.6-2.2-3.4.4-.9-3.3-3-1.7 1.4-3.2L2.1 9.8l3-1.7.9-3.3 3.4.4z"/><path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  user: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  pin: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  school: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg>',
+  cake: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 21V12h16v9M2 21h20M8 12V9m4 3V9m4 3V9"/></svg>',
+  run: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 2 4 3 1M11 15l-1-4"/></svg>',
+  star: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  at: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor"/></svg>',
+  music: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  link: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'
+};
+
+/* ---------- waktu: "5:30", "2:49.05", "12.45" → detik ---------- */
+const keDetik = s => { s = String(s || '').trim().replace(',', '.'); if (!s) return null; const p = s.split(':').map(Number); if (p.some(isNaN)) return null; return +(p.reduce((a, v) => a * 60 + v, 0)).toFixed(2); };
+const medali = h => /juara\s*1|emas|gold/i.test(h) ? 'gold' : /juara\s*2|perak|silver/i.test(h) ? 'silver' : /juara\s*3|perunggu|bronze/i.test(h) ? 'bronze' : '';
+
+/* ---------- foto: potong 4:5 di tengah, perkecil, JPEG ---------- */
+function kompres(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const W = 720, H = 900, r = W / H; let sw = img.width, sh = img.height, sx = 0, sy = 0;
+      if (sw / sh > r) { sw = sh * r; sx = (img.width - sw) / 2; } else { sh = sw / r; sy = Math.max(0, (img.height - sh) * 0.25); }
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, W, H); URL.revokeObjectURL(url);
+      let q = .82, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+      res(d);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Foto tidak bisa dibaca')); };
+    img.src = url;
+  });
+}
+
+/* ---------- login ---------- */
+function layarMasuk() {
+  $('#judul').textContent = 'Profil Atlet'; $('#bagikanAtas').hidden = true;
+  app.innerHTML = `<div class="login">
+    <img class="logo" src="assets/supernova-logo.webp" alt="" width="84" height="84">
+    <h2>SuperNova</h2><div class="sub">Atletik Tangerang</div>
+    <p>Masuk untuk mengisi profil atletmu sendiri: foto, catatan waktu terbaik, dan prestasi.</p>
+    <button class="gbtn" id="masuk" type="button"><span class="g"><svg width="14" height="14" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></span>Masuk dengan Google</button>
+    <small>Profil baru tampil di web setelah diperiksa Coach. Untuk atlet di bawah 18 tahun, isi bersama orang tua.</small>
+  </div>
+  <div class="login2">Bukan atlet? <a href="./">Lihat web klub</a></div>`;
+  $('#masuk').onclick = async () => {
+    const prov = new FA.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+    try { await FA.signInWithPopup(auth, prov); }
+    catch (e) {
+      if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || '')) return FA.signInWithRedirect(auth, prov);
+      if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast('Gagal masuk: ' + (e.code || e.message));
+    }
+  };
+}
+
+/* ---------- formulir gaya posting ---------- */
+let state = null;   // { foto, data }
+function kosong(u) {
+  return { idAtlet: '', nama: u.displayName || '', panggilan: (u.displayName || '').split(' ')[0], gender: '', lahir: '', bulanLahir: '', kota: 'Kota Tangerang, Banten', sekolah: '', sejak: new Date().getFullYear(), nomor: [], kategori: '', pb: [], prestasi: [], motto: '', idola: '', instagram: '', tiktok: '' };
+}
+function dariAtletLama(id) {
+  const a = (window.ATLET || []).find(x => x.id === id); if (!a) return null;
+  return { idAtlet: a.id, nama: a.nama, panggilan: a.panggilan, gender: a.gender, lahir: a.lahir, bulanLahir: a.bulanLahir || '', kota: a.kota, sekolah: a.sekolah, sejak: a.sejak, nomor: [...(a.nomor || [])], kategori: a.kategori,
+    pb: (a.pb || []).map(p => ({ nomor: p.nomor, tampil: p.tampil, event: p.event, tempat: p.tempat, tahun: p.tahun })),
+    prestasi: (a.prestasi || []).map(p => ({ tahun: p.tahun, event: p.event, nomor: p.nomor, hasil: p.hasil })),
+    motto: a.motto || '', idola: a.idola || '', instagram: a.instagram || '', tiktok: a.tiktok || '', _foto: a.foto };
+}
+
+async function layarProfil(u, isAdmin) {
+  $('#judul').textContent = 'Postingan baru';
+  app.innerHTML = `<div class="load">Memuat profilmu…</div>`;
+  let doc = null;
+  try { const s = await FS.getDoc(FS.doc(db, 'sn_kiriman', u.uid)); doc = s.exists() ? s.data() : null; } catch (e) { console.warn(e); }
+  const data = doc ? JSON.parse(doc.json || '{}') : kosong(u);
+  state = { foto: doc?.foto || '', data, doc };
+  gambar(u, isAdmin);
+}
+
+function gambar(u, isAdmin) {
+  const d = state.data, st = state.doc?.status;
+  const user = (d.instagram || d.panggilan || 'atlet').toLowerCase().replace(/[^a-z0-9._]/g, '');
+  const fotoLama = !state.foto && d._foto ? d._foto : '';
+  const fotoTampil = state.foto || fotoLama;
+  const statusBox = !st ? '' : st === 'disetujui'
+    ? `<div class="status ok">✓ Profilmu sudah tayang di web klub. <a href="./?a=${esc(state.doc.idTayang || d.idAtlet || '')}">Lihat</a></div>`
+    : st === 'ditolak'
+      ? `<div class="status no">Coach meminta perbaikan${state.doc.catatan ? ': <b>' + esc(state.doc.catatan) + '</b>' : '.'} Ubah lalu bagikan lagi.</div>`
+      : `<div class="status">⏳ Terkirim. Menunggu diperiksa Coach sebelum tampil di web.</div>`;
+  const yr = new Date().getFullYear();
+  app.innerHTML = `
+  ${isAdmin ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Profilku</button><button role="tab" aria-selected="false" id="keAdmin">Kiriman atlet</button></div>` : ''}
+  ${statusBox}
+  <article class="post" aria-label="Pratinjau profil seperti posting">
+    <div class="ph"><span class="ring"><span id="ava" style="background-image:url('${esc(fotoTampil)}')"></span></span>
+      <div class="who"><b><span id="uname">${esc(user)}</span>${ic.tick}</b><small id="lok">${esc(d.kota || 'Kota Tangerang')} · SuperNova Atletik</small></div>
+      <span class="dots" aria-hidden="true">···</span></div>
+    <label class="media" aria-label="Pilih foto profil">
+      ${fotoTampil ? `<img id="prev" src="${esc(fotoTampil)}" alt="Foto profil"><span class="chip">Ketuk untuk ganti foto</span>`
+        : `<div class="empty">${ic.cam}<b>Tambahkan foto</b><span>Foto tegak, hanya kamu, pakai jersey klub lebih bagus</span></div>`}
+      <input type="file" id="foto" accept="image/*">
+    </label>
+    <div class="acts"><button type="button" id="like" aria-label="Suka">${ic.heart}</button><button type="button" aria-label="Komentar" tabindex="-1">${ic.com}</button><button type="button" aria-label="Kirim" tabindex="-1">${ic.send}</button><span class="sp"></span><button type="button" aria-label="Simpan" tabindex="-1">${ic.save}</button></div>
+    <div class="likes">Disukai oleh <b>coach.wahid</b> dan <b>tim SuperNova</b></div>
+    <div class="cap"><b id="uname2">${esc(user)}</b><textarea id="motto" rows="2" maxlength="160" placeholder="Tulis motto atau kata penyemangatmu…">${esc(d.motto)}</textarea></div>
+    <div class="tags" role="group" aria-label="Nomor lomba">${NOMOR.map(n => `<label><input type="checkbox" value="${esc(n)}" ${d.nomor.includes(n) ? 'checked' : ''}><span>#${esc(n.replace(/[\s×]/g, ''))}</span></label>`).join('')}</div>
+    <div class="when">Pilih tagar nomor lomba yang kamu ikuti</div>
+  </article>
+
+  <section class="rows" aria-label="Data diri">
+    <div class="rh">Data diri</div>
+    <div class="row">${ic.link}<label for="idAtlet">Sudah ada di web?</label><select id="idAtlet"><option value="">Belum, atlet baru</option>${ATLET_LAMA.map(a => `<option value="${esc(a.id)}" ${d.idAtlet === a.id ? 'selected' : ''}>${esc(a.nama)}</option>`).join('')}</select></div>
+    <div class="row">${ic.user}<label for="nama">Nama lengkap</label><input id="nama" maxlength="60" value="${esc(d.nama)}" placeholder="Nama sesuai rapor" required></div>
+    <div class="row">${ic.user}<label for="panggilan">Panggilan</label><input id="panggilan" maxlength="20" value="${esc(d.panggilan)}" placeholder="mis. Afika"></div>
+    <div class="row">${ic.user}<label for="gender">Kategori</label><select id="gender"><option value="">Pilih</option>${['Putra', 'Putri'].map(g => `<option ${d.gender === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+    <div class="row">${ic.cake}<label>Lahir</label><div class="two"><select id="bulanLahir" aria-label="Bulan lahir"><option value="">Bulan</option>${BLN.map((b, i) => `<option value="${i + 1}" ${+d.bulanLahir === i + 1 ? 'selected' : ''}>${b}</option>`).join('')}</select><select id="lahir" aria-label="Tahun lahir"><option value="">Tahun</option>${Array.from({ length: 30 }, (_, i) => yr - 6 - i).map(t => `<option ${+d.lahir === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <div class="row">${ic.school}<label for="sekolah">Sekolah</label><input id="sekolah" maxlength="60" value="${esc(d.sekolah)}" placeholder="mis. SMPN 32 Kota Tangerang"></div>
+    <div class="row">${ic.pin}<label for="kota">Lokasi</label><input id="kota" maxlength="50" value="${esc(d.kota)}"></div>
+    <div class="row">${ic.run}<label for="kategori">Spesialis</label><select id="kategori"><option value="">Pilih</option>${KATEGORI.map(k => `<option ${d.kategori === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+    <div class="row">${ic.star}<label for="sejak">Gabung sejak</label><select id="sejak">${Array.from({ length: 10 }, (_, i) => yr - i).map(t => `<option ${+d.sejak === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="row">${ic.star}<label for="idola">Idola</label><input id="idola" maxlength="40" value="${esc(d.idola)}" placeholder="mis. Lalu Muhammad Zohri"></div>
+    <div class="row">${ic.at}<label for="instagram">Instagram</label><input id="instagram" maxlength="30" value="${esc(d.instagram)}" placeholder="tanpa @ (boleh kosong)"></div>
+    <div class="row">${ic.music}<label for="tiktok">TikTok</label><input id="tiktok" maxlength="30" value="${esc(d.tiktok)}" placeholder="tanpa @ (boleh kosong)"></div>
+  </section>
+
+  <section class="rows" aria-label="Catatan waktu terbaik">
+    <div class="rh">Catatan waktu terbaik (PB)</div>
+    <div class="list" id="pbList"></div>
+  </section>
+
+  <section class="rows" aria-label="Prestasi">
+    <div class="rh">Prestasi</div>
+    <div class="list" id="prList"></div>
+  </section>
+
+  <label class="consent"><input type="checkbox" id="izin" ${state.doc?.izinOrtu ? 'checked' : ''}><span>Data ini benar dan <b>orang tua/wali sudah mengizinkan</b> profilku tampil di web klub.</span></label>
+  <button class="share" id="kirim" type="button">Bagikan</button>
+  <p class="note">Tanggal lahir lengkap tidak pernah ditampilkan, hanya usia. Coach memeriksa setiap kiriman sebelum tayang.</p>
+  <div class="me"><span>Masuk sebagai ${esc(u.email)}</span><button type="button" id="keluar">Keluar</button></div>`;
+
+  $('#bagikanAtas').hidden = false;
+  const daftar = (box, arr, kind) => {
+    const draw = () => {
+      box.innerHTML = arr.map((x, i) => kind === 'pb'
+        ? `<div class="item"><select data-i="${i}" data-k="nomor" aria-label="Nomor">${NOMOR.map(n => `<option ${x.nomor === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><input data-i="${i}" data-k="tampil" value="${esc(x.tampil)}" placeholder="Waktu, mis. 5:30 / 12.45" inputmode="decimal" aria-label="Waktu"><input class="full" data-i="${i}" data-k="event" value="${esc(x.event)}" placeholder="Nama lomba" aria-label="Nama lomba"><input data-i="${i}" data-k="tempat" value="${esc(x.tempat)}" placeholder="Tempat" aria-label="Tempat"><input data-i="${i}" data-k="tahun" value="${esc(x.tahun)}" placeholder="Tahun" inputmode="numeric" aria-label="Tahun"><button type="button" class="del" data-del="${i}" aria-label="Hapus">×</button></div>`
+        : `<div class="item"><input class="full" data-i="${i}" data-k="event" value="${esc(x.event)}" placeholder="Nama kejuaraan, mis. POPDA Banten" aria-label="Kejuaraan"><input data-i="${i}" data-k="nomor" value="${esc(x.nomor)}" placeholder="Nomor, mis. 800m" aria-label="Nomor"><select data-i="${i}" data-k="hasil" aria-label="Hasil">${['Juara 1', 'Juara 2', 'Juara 3', 'Juara 4', 'Finalis', 'Peserta'].map(h => `<option ${x.hasil === h ? 'selected' : ''}>${h}</option>`).join('')}${x.hasil && !/^(Juara [1-4]|Finalis|Peserta)$/.test(x.hasil) ? `<option selected>${esc(x.hasil)}</option>` : ''}</select><input class="full" data-i="${i}" data-k="tahun" value="${esc(x.tahun)}" placeholder="Tahun" inputmode="numeric" aria-label="Tahun"><button type="button" class="del" data-del="${i}" aria-label="Hapus">×</button></div>`).join('')
+        + `<button type="button" class="add">＋ Tambah ${kind === 'pb' ? 'catatan waktu' : 'prestasi'}</button>`;
+      box.querySelector('.add').onclick = () => { arr.push(kind === 'pb' ? { nomor: d.nomor[0] || '100m', tampil: '', event: '', tempat: '', tahun: yr } : { event: '', nomor: d.nomor[0] || '', hasil: 'Juara 1', tahun: yr }); draw(); };
+      box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { arr.splice(+b.dataset.del, 1); draw(); });
+      box.querySelectorAll('[data-k]').forEach(el => el.oninput = el.onchange = () => { arr[+el.dataset.i][el.dataset.k] = el.value; });
+    };
+    draw();
+  };
+  daftar($('#pbList'), d.pb, 'pb');
+  daftar($('#prList'), d.prestasi, 'pr');
+
+  const sync = () => { const n = (($('#instagram').value || $('#panggilan').value || 'atlet')).toLowerCase().replace(/[^a-z0-9._]/g, ''); $('#uname').textContent = $('#uname2').textContent = n || 'atlet'; $('#lok').textContent = ($('#kota').value || 'Kota Tangerang') + ' · SuperNova Atletik'; };
+  ['instagram', 'panggilan', 'kota'].forEach(k => $('#' + k).addEventListener('input', sync));
+  $('#like').onclick = e => e.currentTarget.classList.toggle('liked');
+  $('#foto').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { state.foto = await kompres(f); ambil(); gambar(u, isAdmin); toast('Foto siap'); } catch (er) { toast(er.message); }
+  };
+  $('#idAtlet').onchange = e => {
+    ambil();
+    if (e.target.value) { const lama = dariAtletLama(e.target.value); if (lama && confirm('Isi otomatis dari profil ' + lama.nama + ' yang sudah ada?')) { state.data = lama; } else state.data.idAtlet = e.target.value; }
+    else { state.data.idAtlet = ''; }
+    gambar(u, isAdmin);
+  };
+  $('#keluar').onclick = () => FA.signOut(auth);
+  if (isAdmin) $('#keAdmin').onclick = () => layarAdmin(u);
+  $('#kirim').onclick = $('#bagikanAtas').onclick = () => kirim(u, isAdmin);
+}
+
+function ambil() {
+  const d = state.data, v = id => ($('#' + id)?.value ?? '').trim();
+  Object.assign(d, { idAtlet: v('idAtlet'), nama: v('nama'), panggilan: v('panggilan') || v('nama').split(' ')[0], gender: v('gender'), lahir: +v('lahir') || '', bulanLahir: +v('bulanLahir') || '',
+    sekolah: v('sekolah'), kota: v('kota'), kategori: v('kategori'), sejak: +v('sejak') || '', idola: v('idola'), motto: v('motto'),
+    instagram: v('instagram').replace(/^@/, ''), tiktok: v('tiktok').replace(/^@/, ''),
+    nomor: [...document.querySelectorAll('.tags input:checked')].map(i => i.value) });
+}
+
+async function kirim(u, isAdmin) {
+  ambil(); const d = state.data;
+  const kurang = [!d.nama && 'nama lengkap', !d.gender && 'kategori putra/putri', !d.lahir && 'tahun lahir', !d.kategori && 'spesialis', !d.nomor.length && 'tagar nomor lomba', !(state.foto || d._foto) && 'foto'].filter(Boolean);
+  if (kurang.length) return toast('Lengkapi dulu: ' + kurang.join(', '));
+  if (!$('#izin').checked) return toast('Centang izin orang tua dulu');
+  const bersih = { ...d, pb: d.pb.filter(p => p.tampil && keDetik(p.tampil)).map(p => ({ ...p, detik: keDetik(p.tampil), tahun: +p.tahun || '' })),
+    prestasi: d.prestasi.filter(p => p.event).map(p => ({ ...p, tahun: +p.tahun || '', medali: medali(p.hasil) })) };
+  delete bersih._foto;
+  if (DEMO) { console.log('DEMO kiriman', bersih); return toast('Mode contoh: tidak ada yang dikirim'); }
+  const btn = $('#kirim'); btn.disabled = true; btn.textContent = 'Mengirim…';
+  try {
+    await FS.setDoc(FS.doc(db, 'sn_kiriman', u.uid), { uid: u.uid, email: u.email, nama: bersih.nama, idAtlet: bersih.idAtlet || '', json: JSON.stringify(bersih), foto: state.foto || '', status: 'menunggu', izinOrtu: true, diperbarui: FS.serverTimestamp() });
+    toast('Terkirim! Menunggu diperiksa Coach.');
+    layarProfil(u, isAdmin);
+  } catch (e) { console.error(e); toast('Gagal mengirim: ' + (e.code || e.message)); btn.disabled = false; btn.textContent = 'Bagikan'; }
+}
+
+/* ---------- admin: setujui / tolak ---------- */
+async function layarAdmin(u) {
+  $('#judul').textContent = 'Kiriman atlet'; $('#bagikanAtas').hidden = true;
+  app.innerHTML = `<div class="tabs" role="tablist"><button role="tab" aria-selected="false" id="keProfil">Profilku</button><button role="tab" aria-selected="true">Kiriman atlet</button></div><div class="feed" id="feed"><div class="load">Memuat kiriman…</div></div>`;
+  $('#keProfil').onclick = () => layarProfil(u, true);
+  let rows = [];
+  try { const q = await FS.getDocs(FS.collection(db, 'sn_kiriman')); rows = q.docs.map(x => ({ id: x.id, ...x.data() })); }
+  catch (e) { $('#feed').innerHTML = `<p class="empty-feed">Gagal memuat (${esc(e.code || e.message)}). Pastikan aturan Firestore sudah dipasang.</p>`; return; }
+  const urut = { menunggu: 0, ditolak: 1, disetujui: 2 };
+  rows.sort((a, b) => (urut[a.status] ?? 3) - (urut[b.status] ?? 3) || (b.diperbarui?.seconds || 0) - (a.diperbarui?.seconds || 0));
+  if (!rows.length) { $('#feed').innerHTML = '<p class="empty-feed">Belum ada kiriman dari atlet.</p>'; return; }
+  $('#feed').innerHTML = rows.map(r => {
+    const d = JSON.parse(r.json || '{}'), lama = ATLET_LAMA.find(a => a.id === r.idAtlet);
+    const umur = d.lahir ? new Date().getFullYear() - d.lahir : '?';
+    const badge = r.status === 'disetujui' ? '<span class="badge ok">Tayang</span>' : r.status === 'ditolak' ? '<span class="badge no">Perlu perbaikan</span>' : '<span class="badge">Menunggu</span>';
+    return `<article class="post" data-id="${esc(r.id)}">
+      <div class="ph"><span class="ring"><span style="background-image:url('${esc(r.foto)}')"></span></span><div class="who"><b>${esc(d.nama)}${badge}</b><small>${esc(r.email)}</small></div></div>
+      ${r.foto ? `<div class="media" style="cursor:default"><img src="${esc(r.foto)}" alt="Foto ${esc(d.nama)}"></div>` : `<div class="media" style="cursor:default"><div class="empty">Memakai foto lama di web</div></div>`}
+      <div class="cap" style="padding-top:10px"><b>${esc(d.panggilan)}</b>${esc(d.motto)}</div>
+      <div class="det">
+        <div>${esc(d.gender)} · ${umur} th · ${esc(d.kategori)} · ${esc(d.sekolah)}</div>
+        <div>${(d.nomor || []).map(n => '#' + esc(n)).join(' ')}</div>
+        ${lama ? `<div><b>Mengganti profil:</b> ${esc(lama.nama)}</div>` : '<div><b>Atlet baru</b></div>'}
+        ${(d.pb || []).map(p => `<div>PB ${esc(p.nomor)}: <b>${esc(p.tampil)}</b> · ${esc(p.event)} ${esc(p.tahun)}</div>`).join('')}
+        ${(d.prestasi || []).map(p => `<div>🏅 ${esc(p.hasil)} ${esc(p.nomor)} · ${esc(p.event)} ${esc(p.tahun)}</div>`).join('')}
+        <div>Izin orang tua: ${r.izinOrtu ? '✓' : '✗'}</div>
+      </div>
+      <div class="adm"><button class="yes" data-a="ok">${r.status === 'disetujui' ? 'Tayangkan ulang' : 'Setujui & tayangkan'}</button><button class="no" data-a="no">${r.status === 'disetujui' ? 'Turunkan' : 'Minta perbaikan'}</button></div>
+    </article>`;
+  }).join('');
+  $('#feed').querySelectorAll('.post').forEach(el => {
+    const r = rows.find(x => x.id === el.dataset.id);
+    el.querySelector('[data-a=ok]').onclick = async () => {
+      const d = JSON.parse(r.json || '{}');
+      const idT = d.idAtlet || ((d.panggilan || d.nama || 'atlet').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + r.id.slice(0, 4).toLowerCase());
+      try {
+        await FS.setDoc(FS.doc(db, 'sn_publik', r.id), { id: idT, json: JSON.stringify({ ...d, id: idT }), foto: r.foto || '', diperbarui: FS.serverTimestamp() });
+        await FS.updateDoc(FS.doc(db, 'sn_kiriman', r.id), { status: 'disetujui', idTayang: idT, catatan: '' });
+        toast(d.nama + ' tayang di web'); layarAdmin(u);
+      } catch (e) { toast('Gagal: ' + (e.code || e.message)); }
+    };
+    el.querySelector('[data-a=no]').onclick = async () => {
+      const catatan = prompt('Catatan untuk atlet (apa yang perlu diperbaiki)?', r.catatan || ''); if (catatan === null) return;
+      try {
+        await FS.deleteDoc(FS.doc(db, 'sn_publik', r.id)).catch(() => {});
+        await FS.updateDoc(FS.doc(db, 'sn_kiriman', r.id), { status: 'ditolak', catatan: catatan.slice(0, 200) });
+        toast('Dikembalikan ke atlet'); layarAdmin(u);
+      } catch (e) { toast('Gagal: ' + (e.code || e.message)); }
+    };
+  });
+}
+
+const DEMO = new URLSearchParams(location.search).has('demo');
+if (DEMO) { const u = { uid: 'demo', email: 'contoh@gmail.com', displayName: 'Atlet Contoh' }; state = { foto: '', data: kosong(u), doc: null }; gambar(u, false); $('#keluar').onclick = () => location.href = 'atlet.html'; }
+else FA.getRedirectResult(auth).catch(e => toast('Gagal masuk: ' + (e.code || e.message)));
+if (!DEMO) FA.onAuthStateChanged(auth, u => {
+  if (!u) return layarMasuk();
+  const isAdmin = u.email === ADMIN && u.emailVerified;
+  if (isAdmin && location.hash === '#kiriman') return layarAdmin(u);
+  layarProfil(u, isAdmin);
+});
+</script>
+</body>
+</html>
