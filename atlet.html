@@ -128,6 +128,39 @@ main{width:min(470px,100%);margin:0 auto;padding:0 0 60px}
 .det div{margin-top:3px}
 .empty-feed{text-align:center;color:var(--mut);padding:50px 20px}
 
+/* alur unggah ala Instagram */
+.pick{display:grid;justify-items:center;gap:10px;text-align:center;padding:56px 24px 40px;background:var(--card);border-bottom:1px solid var(--line);min-height:62vh;align-content:center}
+.pick svg{width:84px;height:84px}
+.pick b{font-size:1.3rem;font-weight:600}
+.pick>span{color:var(--mut);font-size:.88rem;max-width:280px}
+.pbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:220px;min-height:44px;margin-top:6px;padding:0 18px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.pbtn.alt{background:var(--soft);color:var(--ink)}
+.pbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.skip{margin-top:8px;min-height:44px;background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer}
+.crop{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:#111;touch-action:none;cursor:grab;user-select:none}
+.crop.drag{cursor:grabbing}
+.crop img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}
+.crop .grid{position:absolute;inset:0;opacity:0;transition:opacity .2s;pointer-events:none;background-image:linear-gradient(90deg,transparent 33%,rgba(255,255,255,.75) 33%,rgba(255,255,255,.75) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.75) 66%,rgba(255,255,255,.75) calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(transparent 33%,rgba(255,255,255,.75) 33%,rgba(255,255,255,.75) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.75) 66%,rgba(255,255,255,.75) calc(66% + 1px),transparent calc(66% + 1px))}
+.crop.drag .grid{opacity:1}
+.zoomrow{display:flex;align-items:center;gap:12px;padding:14px 18px 0;color:var(--mut);font-weight:700}
+.zoomrow input{flex:1;accent-color:var(--ink)}
+.fprev{width:100%;aspect-ratio:4/5;background:#111}
+.fprev img{width:100%;height:100%;object-fit:cover}
+.ftabs{display:flex;justify-content:center;border-bottom:1px solid var(--line);background:var(--card)}
+.ftabs span{padding:12px 20px;font-weight:700;font-size:.85rem;border-bottom:1px solid var(--ink);margin-bottom:-1px}
+.filters{display:flex;gap:12px;overflow-x:auto;padding:16px 14px 20px;background:var(--card);scrollbar-width:none}
+.flt{flex:none;display:grid;gap:6px;justify-items:center;background:none;border:0;padding:0;cursor:pointer;font-size:.74rem;color:var(--mut)}
+.flt img{width:84px;height:105px;object-fit:cover;border-radius:2px}
+.flt.on{color:var(--ink);font-weight:700}
+.flt.on img{outline:2px solid var(--ink);outline-offset:2px}
+.np{display:flex;gap:12px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.thumb{position:relative;flex:none;width:72px;height:90px;padding:0;border:0;border-radius:4px;overflow:hidden;background:var(--soft);display:grid;place-items:center;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb svg{width:34px;height:34px}
+.thumb span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:.66rem;font-weight:700;padding:3px 0}
+.np textarea{flex:1;min-width:0;border:0;resize:none;outline:none;min-height:90px;font-size:.92rem;background:transparent}
+.rows .tags{padding:4px 16px 14px}
+@media (min-width:500px){.pick,.crop,.fprev,.np{border-radius:8px;margin-top:16px}.crop,.fprev{overflow:hidden}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);visibility:hidden;background:#262626;color:#fff;padding:11px 18px;border-radius:10px;font-size:.88rem;font-weight:600;z-index:60;transition:transform .3s;max-width:calc(100% - 32px)}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .load{display:grid;place-items:center;min-height:60vh;color:var(--mut)}
@@ -246,39 +279,152 @@ async function layarProfil(u, isAdmin) {
   let doc = null;
   try { const s = await FS.getDoc(FS.doc(db, 'sn_kiriman', u.uid)); doc = s.exists() ? s.data() : null; } catch (e) { console.warn(e); }
   const data = doc ? JSON.parse(doc.json || '{}') : kosong(u);
-  state = { foto: doc?.foto || '', data, doc };
+  state = { foto: doc?.foto || '', data, doc, step: doc ? 'detail' : 'pilih' };
   gambar(u, isAdmin);
 }
 
+/* ---------- bilah atas per langkah (seperti Instagram) ---------- */
+function bar(judul, aksi, onAksi, onKembali) {
+  $('#judul').textContent = judul;
+  const b = $('#bagikanAtas'); b.hidden = !aksi; b.textContent = aksi || ''; b.disabled = false; b.onclick = onAksi || null;
+  $('.top .back').onclick = e => { if (onKembali) { e.preventDefault(); onKembali(); } };
+}
+
+/* ---------- filter foto ---------- */
+const FILTER = [
+  { n: 'Normal' }, { n: 'Clarendon', c: 1.18, s: 1.3, b: 1.02 }, { n: 'Juno', s: 1.2, w: 12, c: 1.05 }, { n: 'Lark', b: 1.08, s: .9, c: .95 },
+  { n: 'Gingham', b: 1.06, c: .85, s: .85, w: 6 }, { n: 'Valencia', w: 18, c: 1.05, b: 1.04, s: 1.05 }, { n: 'Ludwig', c: 1.1, s: .85, b: 1.03, w: -4 }, { n: 'Moon', s: 0, c: 1.15, b: 1.05 }
+];
+function terapkan(src, f, W, H) {
+  const c = document.createElement('canvas'); c.width = W || src.width; c.height = H || src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0, c.width, c.height);
+  if (f.n === 'Normal') return c;
+  const im = x.getImageData(0, 0, c.width, c.height), p = im.data, b = f.b ?? 1, k = f.c ?? 1, s = f.s ?? 1, w = f.w ?? 0;
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i] * b, g = p[i + 1] * b, bl = p[i + 2] * b;
+    r = (r - 128) * k + 128; g = (g - 128) * k + 128; bl = (bl - 128) * k + 128;
+    const y = .299 * r + .587 * g + .114 * bl; r = y + (r - y) * s; g = y + (g - y) * s; bl = y + (bl - y) * s;
+    p[i] = r + w; p[i + 1] = g; p[i + 2] = bl - w;
+  }
+  x.putImageData(im, 0, 0); return c;
+}
+const keJpeg = c => { let q = .85, d = c.toDataURL('image/jpeg', q); while (d.length > 600000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); } return d; };
+const tabAdmin = isAdmin => isAdmin ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Profilku</button><button role="tab" aria-selected="false" id="keAdmin">Kiriman atlet</button></div>` : '';
+
 function gambar(u, isAdmin) {
+  const step = state.step || 'detail';
+  if (step === 'pilih') return langkahPilih(u, isAdmin);
+  if (step === 'potong') return langkahPotong(u, isAdmin);
+  if (step === 'filter') return langkahFilter(u, isAdmin);
+  return langkahDetail(u, isAdmin);
+}
+
+/* 1. Pilih foto */
+function langkahPilih(u, isAdmin) {
+  const adaFoto = state.foto || state.data._foto;
+  bar('Postingan baru', '', null, adaFoto ? () => { state.step = 'detail'; gambar(u, isAdmin); } : null);
+  app.innerHTML = `${tabAdmin(isAdmin)}
+  <div class="pick">
+    ${ic.cam}
+    <b>Pilih foto profilmu</b>
+    <span>Foto tegak, hanya kamu, pakai jersey klub lebih bagus</span>
+    <label class="pbtn">Pilih dari galeri<input type="file" accept="image/*" id="galeri"></label>
+    <label class="pbtn alt">Ambil foto<input type="file" accept="image/*" capture="user" id="kamera"></label>
+    ${adaFoto ? `<button type="button" class="skip" id="lewati">Pakai foto yang sudah ada</button>` : `<button type="button" class="skip" id="lewati">Sudah ada di web? Lewati, pakai foto lama</button>`}
+  </div>
+  <div class="me"><span>Masuk sebagai ${esc(u.email)}</span><button type="button" id="keluar">Keluar</button></div>`;
+  const pilih = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { state.src = img; state.crop = null; state.step = 'potong'; gambar(u, isAdmin); };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('Foto tidak bisa dibuka. Coba foto JPG/PNG lain.'); };
+    img.src = url;
+  };
+  $('#galeri').onchange = $('#kamera').onchange = pilih;
+  $('#lewati').onclick = () => { state.step = 'detail'; gambar(u, isAdmin); };
+  $('#keluar').onclick = () => DEMO ? (location.href = 'atlet.html') : FA.signOut(auth);
+  if (isAdmin) $('#keAdmin').onclick = () => layarAdmin(u);
+}
+
+/* 2. Potong: geser & cubit seperti Instagram (rasio 4:5) */
+function langkahPotong(u, isAdmin) {
+  const img = state.src;
+  const cs = state.crop || (state.crop = { z: 1, x: 0, y: 0 });
+  bar('Potong', 'Berikutnya', () => {
+    const fr = $('#crop'), W = fr.clientWidth, H = W * 5 / 4, s = cs.s0 * cs.z, dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    const left = W / 2 + cs.x - dw / 2, top = H / 2 + cs.y - dh / 2;
+    const c = document.createElement('canvas'); c.width = 720; c.height = 900;
+    c.getContext('2d').drawImage(img, -left / s, -top / s, W / s, H / s, 0, 0, 720, 900);
+    state.base = c; state.filter = state.filter || 'Normal'; state.step = 'filter'; gambar(u, isAdmin);
+  }, () => { state.step = 'pilih'; gambar(u, isAdmin); });
+  app.innerHTML = `<div class="crop" id="crop"><img id="cimg" alt="" draggable="false"><div class="grid" aria-hidden="true"></div></div>
+  <div class="zoomrow"><span aria-hidden="true">−</span><input type="range" id="zoom" min="1" max="3" step="0.01" aria-label="Perbesar"><span aria-hidden="true">＋</span></div>
+  <p class="note">Geser foto untuk mengatur posisi. Cubit atau geser slider untuk memperbesar.</p>`;
+  const fr = $('#crop'), ci = $('#cimg'); ci.src = img.src;
+  const W = fr.clientWidth, H = W * 5 / 4;
+  cs.s0 = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+  const atur = () => {
+    const dw = img.naturalWidth * cs.s0 * cs.z, dh = img.naturalHeight * cs.s0 * cs.z, ox = (dw - W) / 2, oy = (dh - H) / 2;
+    cs.x = Math.max(-ox, Math.min(ox, cs.x)); cs.y = Math.max(-oy, Math.min(oy, cs.y));
+    ci.style.width = dw + 'px'; ci.style.height = dh + 'px'; ci.style.transform = `translate(-50%,-50%) translate(${cs.x}px,${cs.y}px)`;
+    $('#zoom').value = cs.z;
+  };
+  atur();
+  const pts = new Map(); let awal = null;
+  fr.onpointerdown = e => { fr.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); fr.classList.add('drag'); awal = null; };
+  fr.onpointermove = e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId), now = { x: e.clientX, y: e.clientY }; pts.set(e.pointerId, now);
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (awal) cs.z = Math.max(1, Math.min(3, awal.z * d / awal.d)); else awal = { d, z: cs.z };
+    } else { cs.x += now.x - prev.x; cs.y += now.y - prev.y; }
+    atur();
+  };
+  fr.onpointerup = fr.onpointercancel = e => { pts.delete(e.pointerId); awal = null; if (!pts.size) fr.classList.remove('drag'); };
+  fr.onwheel = e => { e.preventDefault(); cs.z = Math.max(1, Math.min(3, cs.z - e.deltaY * .0015)); atur(); };
+  $('#zoom').oninput = e => { cs.z = +e.target.value; atur(); };
+}
+
+/* 3. Filter */
+function langkahFilter(u, isAdmin) {
+  bar('Edit', 'Berikutnya', () => {
+    const f = FILTER.find(x => x.n === state.filter) || FILTER[0];
+    state.foto = keJpeg(terapkan(state.base, f)); state.step = 'detail'; gambar(u, isAdmin);
+  }, () => { state.step = 'potong'; gambar(u, isAdmin); });
+  app.innerHTML = `<div class="fprev"><img id="fimg" alt="Pratinjau foto"></div>
+  <div class="ftabs"><span>Filter</span></div>
+  <div class="filters" role="listbox" aria-label="Filter foto">${FILTER.map(f => `<button type="button" class="flt${f.n === state.filter ? ' on' : ''}" data-f="${f.n}" role="option" aria-selected="${f.n === state.filter}"><span>${f.n}</span><img alt=""></button>`).join('')}</div>`;
+  const kecil = document.createElement('canvas'); kecil.width = 120; kecil.height = 150; kecil.getContext('2d').drawImage(state.base, 0, 0, 120, 150);
+  document.querySelectorAll('.flt').forEach(b => { b.querySelector('img').src = terapkan(kecil, FILTER.find(x => x.n === b.dataset.f)).toDataURL('image/jpeg', .8); });
+  const tampil = () => { $('#fimg').src = terapkan(state.base, FILTER.find(x => x.n === state.filter), 480, 600).toDataURL('image/jpeg', .85); };
+  tampil();
+  document.querySelectorAll('.flt').forEach(b => b.onclick = () => {
+    state.filter = b.dataset.f; document.querySelectorAll('.flt').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); tampil();
+  });
+}
+
+/* 4. Postingan baru: keterangan + data */
+function langkahDetail(u, isAdmin) {
   const d = state.data, st = state.doc?.status;
-  const user = (d.instagram || d.panggilan || 'atlet').toLowerCase().replace(/[^a-z0-9._]/g, '');
-  const fotoLama = !state.foto && d._foto ? d._foto : '';
-  const fotoTampil = state.foto || fotoLama;
+  const fotoTampil = state.foto || d._foto || '';
+  bar('Postingan baru', 'Bagikan', () => kirim(u, isAdmin), () => { ambil(); state.step = 'pilih'; gambar(u, isAdmin); });
   const statusBox = !st ? '' : st === 'disetujui'
     ? `<div class="status ok">✓ Profilmu sudah tayang di web klub. <a href="./?a=${esc(state.doc.idTayang || d.idAtlet || '')}">Lihat</a></div>`
     : st === 'ditolak'
       ? `<div class="status no">Coach meminta perbaikan${state.doc.catatan ? ': <b>' + esc(state.doc.catatan) + '</b>' : '.'} Ubah lalu bagikan lagi.</div>`
       : `<div class="status">⏳ Terkirim. Menunggu diperiksa Coach sebelum tampil di web.</div>`;
   const yr = new Date().getFullYear();
-  app.innerHTML = `
-  ${isAdmin ? `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">Profilku</button><button role="tab" aria-selected="false" id="keAdmin">Kiriman atlet</button></div>` : ''}
+  app.innerHTML = `${tabAdmin(isAdmin)}
   ${statusBox}
-  <article class="post" aria-label="Pratinjau profil seperti posting">
-    <div class="ph"><span class="ring"><span id="ava" style="background-image:url('${esc(fotoTampil)}')"></span></span>
-      <div class="who"><b><span id="uname">${esc(user)}</span>${ic.tick}</b><small id="lok">${esc(d.kota || 'Kota Tangerang')} · SuperNova Atletik</small></div>
-      <span class="dots" aria-hidden="true">···</span></div>
-    <label class="media" aria-label="Pilih foto profil">
-      ${fotoTampil ? `<img id="prev" src="${esc(fotoTampil)}" alt="Foto profil"><span class="chip">Ketuk untuk ganti foto</span>`
-        : `<div class="empty">${ic.cam}<b>Tambahkan foto</b><span>Foto tegak, hanya kamu, pakai jersey klub lebih bagus</span></div>`}
-      <input type="file" id="foto" accept="image/*">
-    </label>
-    <div class="acts"><button type="button" id="like" aria-label="Suka">${ic.heart}</button><button type="button" aria-label="Komentar" tabindex="-1">${ic.com}</button><button type="button" aria-label="Kirim" tabindex="-1">${ic.send}</button><span class="sp"></span><button type="button" aria-label="Simpan" tabindex="-1">${ic.save}</button></div>
-    <div class="likes">Disukai oleh <b>coach.wahid</b> dan <b>tim SuperNova</b></div>
-    <div class="cap"><b id="uname2">${esc(user)}</b><textarea id="motto" rows="2" maxlength="160" placeholder="Tulis motto atau kata penyemangatmu…">${esc(d.motto)}</textarea></div>
+  <div class="np">
+    <button type="button" class="thumb" id="gantiFoto" aria-label="Ganti foto">${fotoTampil ? `<img src="${esc(fotoTampil)}" alt="">` : ic.cam}<span>Ganti</span></button>
+    <textarea id="motto" maxlength="160" placeholder="Tulis keterangan… (motto atau kata penyemangatmu)">${esc(d.motto)}</textarea>
+  </div>
+  <section class="rows" aria-label="Tagar nomor lomba">
+    <div class="rh"># Tagar nomor lomba</div>
     <div class="tags" role="group" aria-label="Nomor lomba">${NOMOR.map(n => `<label><input type="checkbox" value="${esc(n)}" ${d.nomor.includes(n) ? 'checked' : ''}><span>#${esc(n.replace(/[\s×]/g, ''))}</span></label>`).join('')}</div>
-    <div class="when">Pilih tagar nomor lomba yang kamu ikuti</div>
-  </article>
+  </section>
 
   <section class="rows" aria-label="Data diri">
     <div class="rh">Data diri</div>
@@ -288,7 +434,7 @@ function gambar(u, isAdmin) {
     <div class="row">${ic.user}<label for="gender">Kategori</label><select id="gender"><option value="">Pilih</option>${['Putra', 'Putri'].map(g => `<option ${d.gender === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
     <div class="row">${ic.cake}<label>Lahir</label><div class="two"><select id="bulanLahir" aria-label="Bulan lahir"><option value="">Bulan</option>${BLN.map((b, i) => `<option value="${i + 1}" ${+d.bulanLahir === i + 1 ? 'selected' : ''}>${b}</option>`).join('')}</select><select id="lahir" aria-label="Tahun lahir"><option value="">Tahun</option>${Array.from({ length: 30 }, (_, i) => yr - 6 - i).map(t => `<option ${+d.lahir === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
     <div class="row">${ic.school}<label for="sekolah">Sekolah</label><input id="sekolah" maxlength="60" value="${esc(d.sekolah)}" placeholder="mis. SMPN 32 Kota Tangerang"></div>
-    <div class="row">${ic.pin}<label for="kota">Lokasi</label><input id="kota" maxlength="50" value="${esc(d.kota)}"></div>
+    <div class="row">${ic.pin}<label for="kota">Tambah lokasi</label><input id="kota" maxlength="50" value="${esc(d.kota)}"></div>
     <div class="row">${ic.run}<label for="kategori">Spesialis</label><select id="kategori"><option value="">Pilih</option>${KATEGORI.map(k => `<option ${d.kategori === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
     <div class="row">${ic.star}<label for="sejak">Gabung sejak</label><select id="sejak">${Array.from({ length: 10 }, (_, i) => yr - i).map(t => `<option ${+d.sejak === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="row">${ic.star}<label for="idola">Idola</label><input id="idola" maxlength="40" value="${esc(d.idola)}" placeholder="mis. Lalu Muhammad Zohri"></div>
@@ -308,10 +454,9 @@ function gambar(u, isAdmin) {
 
   <label class="consent"><input type="checkbox" id="izin" ${state.doc?.izinOrtu ? 'checked' : ''}><span>Data ini benar dan <b>orang tua/wali sudah mengizinkan</b> profilku tampil di web klub.</span></label>
   <button class="share" id="kirim" type="button">Bagikan</button>
-  <p class="note">Tanggal lahir lengkap tidak pernah ditampilkan, hanya usia. Coach memeriksa setiap kiriman sebelum tayang.</p>
+  <p class="note">Tampil di web sebagai halaman profil atlet seperti biasa, setelah diperiksa Coach. Tanggal lahir lengkap tidak pernah ditampilkan, hanya usia.</p>
   <div class="me"><span>Masuk sebagai ${esc(u.email)}</span><button type="button" id="keluar">Keluar</button></div>`;
 
-  $('#bagikanAtas').hidden = false;
   const daftar = (box, arr, kind) => {
     const draw = () => {
       box.innerHTML = arr.map((x, i) => kind === 'pb'
@@ -327,22 +472,16 @@ function gambar(u, isAdmin) {
   daftar($('#pbList'), d.pb, 'pb');
   daftar($('#prList'), d.prestasi, 'pr');
 
-  const sync = () => { const n = (($('#instagram').value || $('#panggilan').value || 'atlet')).toLowerCase().replace(/[^a-z0-9._]/g, ''); $('#uname').textContent = $('#uname2').textContent = n || 'atlet'; $('#lok').textContent = ($('#kota').value || 'Kota Tangerang') + ' · SuperNova Atletik'; };
-  ['instagram', 'panggilan', 'kota'].forEach(k => $('#' + k).addEventListener('input', sync));
-  $('#like').onclick = e => e.currentTarget.classList.toggle('liked');
-  $('#foto').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { state.foto = await kompres(f); ambil(); gambar(u, isAdmin); toast('Foto siap'); } catch (er) { toast(er.message); }
-  };
+  $('#gantiFoto').onclick = () => { ambil(); state.step = 'pilih'; gambar(u, isAdmin); };
   $('#idAtlet').onchange = e => {
     ambil();
     if (e.target.value) { const lama = dariAtletLama(e.target.value); if (lama && confirm('Isi otomatis dari profil ' + lama.nama + ' yang sudah ada?')) { state.data = lama; } else state.data.idAtlet = e.target.value; }
     else { state.data.idAtlet = ''; }
     gambar(u, isAdmin);
   };
-  $('#keluar').onclick = () => FA.signOut(auth);
+  $('#keluar').onclick = () => DEMO ? (location.href = 'atlet.html') : FA.signOut(auth);
   if (isAdmin) $('#keAdmin').onclick = () => layarAdmin(u);
-  $('#kirim').onclick = $('#bagikanAtas').onclick = () => kirim(u, isAdmin);
+  $('#kirim').onclick = () => kirim(u, isAdmin);
 }
 
 function ambil() {
@@ -423,7 +562,7 @@ async function layarAdmin(u) {
 }
 
 const DEMO = new URLSearchParams(location.search).has('demo');
-if (DEMO) { const u = { uid: 'demo', email: 'contoh@gmail.com', displayName: 'Atlet Contoh' }; state = { foto: '', data: kosong(u), doc: null }; gambar(u, false); $('#keluar').onclick = () => location.href = 'atlet.html'; }
+if (DEMO) { const u = { uid: 'demo', email: 'contoh@gmail.com', displayName: 'Atlet Contoh' }; state = { foto: '', data: kosong(u), doc: null, step: 'pilih' }; gambar(u, false); }
 else FA.getRedirectResult(auth).catch(e => toast('Gagal masuk: ' + (e.code || e.message)));
 if (!DEMO) FA.onAuthStateChanged(auth, u => {
   if (!u) return layarMasuk();
