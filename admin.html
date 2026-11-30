@@ -72,6 +72,9 @@ a{color:var(--navy)}
 .sp{flex:1}
 .search{flex:1;min-width:180px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:800}
+.pill.lv-elite{background:var(--gold2);color:#2a2008}.pill.lv-progressive{background:var(--navy);color:#fff}.pill.lv-beginner{background:var(--navysoft);color:var(--navy)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:.8rem;cursor:pointer}.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.lvsel{min-height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 8px;font-size:.8rem;font-weight:700}
 .pill.ok{background:var(--oksoft);color:var(--ok)}.pill.warn{background:var(--warnsoft);color:var(--warn)}.pill.bad{background:var(--badsoft);color:var(--bad)}.pill.mut{background:var(--soft);color:var(--mut)}
 .links{display:flex;flex-wrap:wrap;gap:10px}
 .muted{color:var(--mut)}
@@ -199,6 +202,8 @@ const errMsg = e => e?.code === 'permission-denied' ? 'akses ditolak (akun ini b
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const NOMOR = ['60m', '80m', '100m', '200m', '400m', '800m', '1000m', '1500m', '3000m', '5K', '10K', 'Half Marathon', 'Estafet 4×100m', 'Estafet 4×400m', 'Lompat Jauh', 'Tolak Peluru'];
 const KATEGORI = ['Sprint', 'Middle Distance', 'Long Distance', 'Lompat', 'Lempar'];
+const LEVEL = ['Elite', 'Progressive', 'Beginner'];
+const pillLevel = l => l ? `<span class="pill lv-${l.toLowerCase()}">${l}</span>` : '<span class="pill mut">Tanpa label</span>';
 const keDetik = s => { s = String(s || '').trim().replace(',', '.').replace(/^sub\s*/i, ''); if (!s) return null; const p = s.split(':').map(Number); if (p.some(isNaN)) return null; return +(p.reduce((a, v) => a * 60 + v, 0)).toFixed(2); };
 const fmt = d => { if (d == null || d === '') return ''; const m = Math.floor(d / 60), s = d - m * 60; return m ? `${m}:${s.toFixed(s % 1 ? 2 : 0).padStart(s % 1 ? 5 : 2, '0')}` : s.toFixed(2); };
 const medali = h => /juara\s*1\b|emas|gold/i.test(h) ? 'gold' : /juara\s*2\b|perak|silver/i.test(h) ? 'silver' : /juara\s*3\b|perunggu|bronze/i.test(h) ? 'bronze' : '';
@@ -353,6 +358,7 @@ function vRingkasan() {
     <div class="stat ${menunggu.length ? 'warn' : ''}"><small>Kiriman menunggu</small><b>${menunggu.length}</b></div>
     <div class="stat"><small>Total medali</small><b>${medal}</b></div>
   </div>
+  <div class="grid4">${LEVEL.map(l => `<div class="stat"><small>${l}</small><b>${ATL.filter(a => a.level === l).length}</b></div>`).join('')}<div class="stat"><small>Tanpa label</small><b>${ATL.filter(a => !a.level).length}</b></div></div>
   <div class="card"><h2>Pintasan</h2><div class="links">
     <button class="btn pri" data-go="atlet-baru" type="button">＋ Tambah atlet</button>
     <button class="btn" data-go="kiriman" type="button">Periksa kiriman${menunggu.length ? ` (${menunggu.length})` : ''}</button>
@@ -375,18 +381,22 @@ function vRingkasan() {
 function vAtlet() {
   $('#view').innerHTML = `
   <div class="row"><input class="search" id="cari" type="search" placeholder="Cari nama, sekolah, nomor…" aria-label="Cari atlet"><button class="btn pri" id="tambah" type="button">＋ Tambah atlet</button></div>
+  <div class="seg" id="fl" role="group" aria-label="Saring label">${['Semua', ...LEVEL, 'Tanpa label'].map((l, k) => `<button type="button" data-l="${l}" aria-pressed="${!k}">${l} (${l === 'Semua' ? ATL.length : ATL.filter(a => l === 'Tanpa label' ? !a.level : a.level === l).length})</button>`).join('')}</div>
   <div class="list" id="daftar"></div>`;
+  let fl = 'Semua';
   const gambarDaftar = () => {
     const q = $('#cari').value.toLowerCase().trim();
-    const rows = ATL.map((a, i) => ({ a, i })).filter(({ a }) => !q || [a.nama, a.panggilan, a.sekolah, a.kategori, ...(a.nomor || [])].join(' ').toLowerCase().includes(q));
+    const rows = ATL.map((a, i) => ({ a, i })).filter(({ a }) => (fl === 'Semua' || (fl === 'Tanpa label' ? !a.level : a.level === fl)) && (!q || [a.nama, a.panggilan, a.sekolah, a.kategori, a.level, ...(a.nomor || [])].join(' ').toLowerCase().includes(q)));
+    const saring = q || fl !== 'Semua';
     $('#daftar').innerHTML = rows.length ? rows.map(({ a, i }) => `<div class="ath ${a.sembunyi ? 'off' : ''}">
       <span class="num">${i + 1}</span>
       <img class="ph" data-foto="${esc(a.foto || '')}" alt="">
-      <div><b>${esc(a.nama)} ${a.sembunyi ? '<span class="pill mut">Disembunyikan</span>' : '<span class="pill ok">Tampil</span>'}</b>
-        <small>${esc(a.kategori || '-')} · ${esc((a.nomor || []).join(', '))} · ${esc(a.sekolah || '')}</small></div>
+      <div><b>${esc(a.nama)} ${pillLevel(a.level)} ${a.sembunyi ? '<span class="pill mut">Disembunyikan</span>' : '<span class="pill ok">Tampil</span>'}</b>
+        <small>${a.level === 'Beginner' ? '<s title="Spesialis tidak tampil untuk Beginner">' + esc(a.kategori || '-') + '</s>' : esc(a.kategori || '-')} · ${esc((a.nomor || []).join(', '))} · ${esc(a.sekolah || '')}</small></div>
       <div class="acts">
-        <button class="ib" data-a="up" data-i="${i}" aria-label="Naikkan urutan" title="Naikkan" ${i === 0 || q ? 'disabled' : ''}>${I.up}</button>
-        <button class="ib" data-a="down" data-i="${i}" aria-label="Turunkan urutan" title="Turunkan" ${i === ATL.length - 1 || q ? 'disabled' : ''}>${I.down}</button>
+        <select class="lvsel" data-lv="${i}" aria-label="Label ${esc(a.nama)}"><option value="">Label…</option>${LEVEL.map(l => `<option ${a.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <button class="ib" data-a="up" data-i="${i}" aria-label="Naikkan urutan" title="Naikkan" ${i === 0 || saring ? 'disabled' : ''}>${I.up}</button>
+        <button class="ib" data-a="down" data-i="${i}" aria-label="Turunkan urutan" title="Turunkan" ${i === ATL.length - 1 || saring ? 'disabled' : ''}>${I.down}</button>
         <button class="ib" data-a="hide" data-i="${i}" aria-label="${a.sembunyi ? 'Tampilkan' : 'Sembunyikan'}" title="${a.sembunyi ? 'Tampilkan' : 'Sembunyikan'}">${a.sembunyi ? I.eyeoff : I.eye}</button>
         <a class="ib" href="./?a=${encodeURIComponent(a.id)}" target="_blank" rel="noopener" aria-label="Lihat profil" title="Lihat profil">${I.ext}</a>
         <button class="ib" data-a="edit" data-i="${i}" aria-label="Ubah" title="Ubah">${I.edit}</button>
@@ -394,7 +404,13 @@ function vAtlet() {
       </div></div>`).join('') : '<div class="empty">Tidak ada atlet yang cocok.</div>';
     isiFoto($('#daftar'));
     $$('#daftar [data-a]').forEach(b => b.onclick = () => aksiAtlet(b.dataset.a, +b.dataset.i, b));
+    $$('#daftar [data-lv]').forEach(s => s.onchange = async () => {
+      const at = ATL[+s.dataset.lv], lv = s.value; s.disabled = true;
+      try { await simpanAtlet(L => { const x = L.find(y => y.id === at.id); if (x) { if (lv) x.level = lv; else delete x.level; } }, `Memberi label ${lv || '(kosong)'} pada ${at.nama}`); toast(lv ? `${at.panggilan || at.nama}: ${lv}` + (lv === 'Beginner' ? ' (spesialis disembunyikan di web)' : '') : 'Label dihapus'); vAtlet(); }
+      catch (e) { toast('Gagal: ' + errMsg(e), true); s.disabled = false; }
+    });
   };
+  $$('#fl button').forEach(b => b.onclick = () => { fl = b.dataset.l; $$('#fl button').forEach(x => x.setAttribute('aria-pressed', x === b)); gambarDaftar(); });
   $('#cari').oninput = gambarDaftar;
   $('#tambah').onclick = () => editAtlet(null);
   gambarDaftar();
@@ -446,6 +462,8 @@ function editAtlet(i) {
         <div class="f3"><label class="f">Spesialis<input id="kategori" list="kat" value="${esc(a.kategori)}"><datalist id="kat">${KATEGORI.map(k => `<option>${k}</option>`).join('')}</datalist></label>
           <label class="f">Klub<input id="klub" value="${esc(a.klub || 'SuperNova Atletik')}"></label>
           <label class="f">Gabung sejak<input id="sejak" type="number" min="2000" max="${yr}" value="${esc(a.sejak)}"></label></div>
+        <label class="f">Label atlet<select id="level"><option value="">Tanpa label</option>${LEVEL.map(l => `<option ${a.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <p class="small muted" style="margin:-4px 0 0">Beginner: spesialis tidak tampil di web; PB, prestasi, dan nomor lomba tetap tampil.</p>
         <label class="f">ID profil (alamat web)<input id="aid" value="${esc(a.id)}" placeholder="otomatis dari panggilan" ${baru ? '' : 'readonly'}></label>
       </div>
       <div class="fs"><span class="lg">Nomor lomba</span>
@@ -492,13 +510,14 @@ function editAtlet(i) {
   $('#simpan', dr).onclick = async () => {
     const v = id => ($('#' + id, dr).value || '').trim();
     const out = { ...a, nama: v('nama'), panggilan: v('panggilan') || v('nama').split(' ')[0], gender: v('gender'), lahir: +v('lahir') || '', bulanLahir: +v('bulanLahir') || '', sekolah: v('sekolah'), kota: v('kota'), kategori: v('kategori'), klub: v('klub') || 'SuperNova Atletik', sejak: +v('sejak') || '', motto: v('motto'), idola: v('idola'), instagram: v('instagram').replace(/^@/, ''), tiktok: v('tiktok').replace(/^@/, '') };
+    if (v('level')) out.level = v('level'); else delete out.level;
     out.nomor = [...$$('.chips input:checked', dr).map(x => x.value), ...v('nomorLain').split(',').map(s => s.trim()).filter(Boolean)];
     out.nomor = [...new Set(out.nomor)];
     out.pb = a.pb.filter(p => p.nomor && keDetik(p.tampil) != null).map(p => ({ nomor: p.nomor.trim(), detik: keDetik(p.tampil), tampil: String(p.tampil).trim(), event: (p.event || '').trim(), tempat: (p.tempat || '').trim(), tahun: +p.tahun || '' }));
     out.prestasi = a.prestasi.filter(p => p.event).map(p => ({ tahun: +p.tahun || '', event: p.event.trim(), nomor: (p.nomor || '').trim(), hasil: (p.hasil || '').trim(), medali: p.medali === 'none' ? '' : (p.medali || medali(p.hasil)) }));
     const tw = tgt.waktu.filter(g => g.nomor && (g.ketampil || g.ke)).map(g => { const dari = g.daritampil !== undefined ? keDetik(g.daritampil) : g.dari, ke = g.ketampil !== undefined ? keDetik(g.ketampil) : g.ke; const o = { nomor: g.nomor.trim(), ke, tampil: (g.tampil || '').trim() || fmt(ke) }; if (dari) o.dari = dari; return o; });
     if (v('tEvent') && tw.length) out.target = { event: v('tEvent'), waktu: tw }; else delete out.target;
-    const kurang = [!out.nama && 'nama', !out.gender && 'kategori putra/putri', !out.lahir && 'tahun lahir', !out.kategori && 'spesialis'].filter(Boolean);
+    const kurang = [!out.nama && 'nama', !out.gender && 'kategori putra/putri', !out.lahir && 'tahun lahir', !out.kategori && out.level !== 'Beginner' && 'spesialis'].filter(Boolean);
     if (kurang.length) return toast('Lengkapi: ' + kurang.join(', '), true);
     const btn = $('#simpan', dr); btn.disabled = true; btn.textContent = 'Menyimpan…';
     try {

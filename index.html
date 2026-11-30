@@ -135,6 +135,8 @@ em{font-style:italic;color:var(--wine)}
 .d small{display:block;font-size:.8rem;color:var(--mut);margin-top:.15rem}
 .d i{display:block;margin-top:10px;font-style:normal;font-size:.74rem;font-weight:700;color:var(--ink)}
 .ath .im{position:relative}
+.ath .lvl{position:absolute;left:10px;top:10px;padding:.22rem .6rem;border-radius:6px;font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
+.lvl-elite{background:var(--gold2);color:#2a2008}.lvl-progressive{background:var(--wine);color:#fff}.lvl-beginner{background:rgba(255,255,255,.94);color:var(--wine);border:1px solid var(--line)}
 .ath .cat{position:absolute;left:10px;bottom:10px;padding:.22rem .6rem;border-radius:6px;background:rgba(255,255,255,.92);color:var(--ink);font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .pbline{margin-top:8px;font-size:.78rem;color:var(--mut)}.pbline b{font:700 .88rem var(--mono);color:var(--ink)}
 footer{text-align:center;color:var(--mut);font-size:.8rem}
@@ -176,13 +178,13 @@ const LOGO = `<img class="logo" src="assets/supernova-logo.webp" alt="" width="4
 const coach = `<a class="card coachby rv" href="https://syaifudinwahid.vercel.app/" target="_blank" rel="noopener"><img src="assets/wahid-cutout.webp" alt=""><div><b>Coached by Coach Syaifudin Wahid, M.Pd</b><small>Swimming &amp; Athletics Coach · PASI Kota Tangerang</small></div><span aria-hidden="true">→</span></a>`;
 
 if (A) {
-  document.title = `${A.nama} — Atlet ${A.kategori} | SuperNova Atletik Tangerang`;
+  document.title = `${A.nama} — ${A.level === 'Beginner' ? 'Atlet Beginner' : 'Atlet ' + A.kategori} | SuperNova Atletik Tangerang`;
   const medals = { gold: 0, silver: 0, bronze: 0 }; A.prestasi.forEach(p => medals[p.medali] !== undefined && medals[p.medali]++);
   const now = new Date(); const age = now.getFullYear() - A.lahir - ((now.getMonth() + 1) < (A.bulanLahir || 1) ? 1 : 0);
   app.innerHTML = `<div class="wrap">
     <div class="top"><a class="back" href="./">← SuperNova Atletik</a><button class="iconbtn" id="share" aria-label="Bagikan profil">↗</button></div>
     <header class="hero rv">
-      <div class="photo"><img src="${esc(A.foto)}" alt="${esc(A.nama)}" width="480" height="960"><span class="tag">${esc(A.kategori)}</span></div>
+      <div class="photo"><img src="${esc(A.foto)}" alt="${esc(A.nama)}" width="480" height="960"><span class="tag">${A.level === 'Beginner' ? 'Beginner' : (A.level ? esc(A.level) + ' · ' : '') + esc(A.kategori)}</span></div>
       <span class="kicker" style="margin-top:12px">Athlete · ${esc(A.klub)}</span>
       <h1>${esc(A.nama.replace(A.panggilan, '').trim()) ? esc(A.nama).replace(esc(A.panggilan), `<em>${esc(A.panggilan)}</em>`) : esc(A.nama)}</h1>
       <div class="meta"><span>${esc(A.gender)} · ${age} tahun</span><span>${esc(A.kota)}</span><span>${esc(A.sekolah)}</span><span>Sejak ${esc(A.sejak)}</span></div>
@@ -209,7 +211,7 @@ if (A) {
   const all = list.flatMap(a => a.prestasi.map(p => ({ ...p, a })));
   const tally = { gold: 0, silver: 0, bronze: 0 }; all.forEach(p => tally[p.medali] !== undefined && tally[p.medali]++);
   const recent = [...all].sort((x, y) => y.tahun - x.tahun).slice(0, 6);
-  const count = k => list.filter(a => a.kategori === k).length;
+  const count = k => list.filter(a => a.kategori === k && a.level !== 'Beginner').length;
   app.innerHTML = `
   <header class="clubbar"><div class="wrap wide" style="padding:0;display:flex;align-items:center;justify-content:space-between;gap:10px">
     <a class="brand" href="./">${LOGO}<span><b>SuperNova</b><small>Atletik Tangerang</small></span></a>
@@ -237,7 +239,7 @@ if (A) {
     </div>
 
     <div class="sec rv" id="skuad">Our squad</div>
-    <div class="roster">${list.map(a => { const best = a.prestasi.find(p => p.medali) || {}; const pb = a.pb[0]; return `<a class="card ath rv" href="?a=${esc(a.id)}"><div class="im"><img src="${esc(a.foto)}" alt="${esc(a.nama)}" loading="lazy" width="480" height="960"><span class="cat">${esc(a.kategori)}</span></div><div class="bd"><b>${esc(a.nama)}</b><small>${esc(a.gender)} · ${esc(a.sekolah)}</small><div class="ev">${a.nomor.map(n => `<span>${esc(n)}</span>`).join('')}</div>${pb ? `<div class="pbline">PB ${esc(pb.nomor)} <b>${esc(pb.tampil)}</b>${best.hasil ? ` · 🏅 ${esc(best.event)}` : ''}</div>` : ''}</div></a>`; }).join('')}</div>
+    <div class="roster">${list.map(a => { const best = a.prestasi.find(p => p.medali) || {}; const pb = a.pb[0]; return `<a class="card ath rv" href="?a=${esc(a.id)}"><div class="im"><img src="${esc(a.foto)}" alt="${esc(a.nama)}" loading="lazy" width="480" height="960">${a.level ? `<span class="lvl lvl-${esc(a.level.toLowerCase())}">${esc(a.level)}</span>` : ''}${a.level === 'Beginner' ? '' : `<span class="cat">${esc(a.kategori)}</span>`}</div><div class="bd"><b>${esc(a.nama)}</b><small>${esc(a.gender)} · ${esc(a.sekolah)}</small><div class="ev">${a.nomor.map(n => `<span>${esc(n)}</span>`).join('')}</div>${pb ? `<div class="pbline">PB ${esc(pb.nomor)} <b>${esc(pb.tampil)}</b>${best.hasil ? ` · 🏅 ${esc(best.event)}` : ''}</div>` : ''}</div></a>`; }).join('')}</div>
 
     <div class="sec rv">Latest achievements</div>
     <ol class="card ach rv">${recent.map(p => `<li><span class="coin ${p.medali || 'none'}">${MED[p.medali] || '★'}</span><div><b>${esc(p.event)}</b><small>${esc(p.a.nama)} · ${esc(p.nomor)} · ${esc(p.hasil)}</small></div><span class="yr">${p.tahun}</span></li>`).join('')}</ol>
